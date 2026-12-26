@@ -3,12 +3,6 @@ name: Build MoonzyCode APK
 on:
   push:
     branches: [main]
-    paths:
-      - '**.kt'
-      - '**.kts'
-      - '**.xml'
-      - '**.html'
-      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -29,6 +23,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
