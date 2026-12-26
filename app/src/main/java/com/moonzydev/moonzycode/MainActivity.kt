@@ -24,10 +24,15 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(21, 23, 32)
-        window.navigationBarColor = android.graphics.Color.rgb(17, 18, 24)
+        window.statusBarColor = android.graphics.Color.rgb(9, 13, 22) // #090D16
+        window.navigationBarColor = android.graphics.Color.rgb(17, 24, 39) // #111827
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
         web = WebView(this).apply {
-            setBackgroundColor(android.graphics.Color.rgb(17, 18, 24))
+            setBackgroundColor(android.graphics.Color.rgb(9, 13, 22))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
