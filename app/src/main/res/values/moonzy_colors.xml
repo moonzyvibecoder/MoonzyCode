@@ -2,8 +2,7 @@
     <color name="moonzy_icon_bg">#090D16</color>
     <color name="moonzy_background">#090D16</color>
     <color name="moonzy_surface">#111827</color>
-    <color name="moonzy_glass">#C2111827</color>
+    <color name="moonzy_glass_fallback">#D9111827</color>
     <color name="moonzy_accent">#A78BFA</color>
-    <color name="moonzy_text">#F3F4F6</color>
-    <color name="moonzy_muted">#9CA3AF</color>
+    <color name="moonzy_cyan">#67D8F0</color>
 </resources>
