@@ -16,6 +16,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var currentUri: Uri? = null
     private var pendingSave = ""
+    private var pendingSaveName = "untitled.txt"
     private var shell: Process? = null
     private var shellInput: java.io.DataOutputStream? = null
     private val openRequest = 100
@@ -41,8 +42,8 @@ class MainActivity : Activity() {
 
     private inner class EditorBridge {
         @JavascriptInterface fun openFile() { runOnUiThread { launchOpen() } }
-        @JavascriptInterface fun save(content: String) { runOnUiThread { saveContent(content) } }
-        @JavascriptInterface fun saveAs(content: String) { runOnUiThread { pendingSave = content; launchSaveAs() } }
+        @JavascriptInterface fun save(content: String, name: String) { runOnUiThread { saveContent(content, name) } }
+        @JavascriptInterface fun saveAs(content: String, name: String) { runOnUiThread { pendingSave = content; pendingSaveName = name; launchSaveAs() } }
         @JavascriptInterface fun terminal(command: String) { runOnUiThread { sendCommand(command) } }
     }
 
@@ -54,10 +55,11 @@ class MainActivity : Activity() {
         startActivityForResult(intent, openRequest)
     }
 
-    private fun saveContent(content: String) {
+    private fun saveContent(content: String, name: String) {
         val uri = currentUri
         if (uri == null) {
             pendingSave = content
+            pendingSaveName = name
             launchSaveAs()
             return
         }
@@ -68,7 +70,7 @@ class MainActivity : Activity() {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "text/plain"
-            putExtra(Intent.EXTRA_TITLE, "untitled.txt")
+            putExtra(Intent.EXTRA_TITLE, pendingSaveName)
         }
         startActivityForResult(intent, saveRequest)
     }
@@ -109,6 +111,7 @@ class MainActivity : Activity() {
             currentUri = uri
             writeToUri(uri, pendingSave)
             pendingSave = ""
+            pendingSaveName = "untitled.txt"
         }
     }
 
