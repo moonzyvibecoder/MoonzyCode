@@ -19,6 +19,14 @@ button,input,textarea{font:inherit}button{color:inherit;border:0;cursor:pointer;
 .preview{position:absolute;inset:0;background:#fff;display:none}.preview iframe{width:100%;height:100%;border:0;background:#fff}.preview.show{display:block}
 @media(min-width:760px){.app{padding:16px;gap:10px}.nav{display:none}.workspace{min-height:300px}.editorShell{min-height:300px}.top{height:64px}.toolbar{height:52px}}
 @media(prefers-reduced-transparency:reduce){.glass,.drawer,.sheet{backdrop-filter:none;background:#171b30}}
+
+.langIcon{width:25px;height:25px;flex:none;border-radius:8px;display:inline-grid;place-items:center;font:800 9px/1 ui-monospace,monospace;letter-spacing:-.5px;background:#ffffff10;border:1px solid #ffffff18;color:#dce5ff}
+.lang-js{color:#f4d35e;background:#f4d35e18}.lang-ts{color:#70c9ff;background:#70c9ff18}.lang-py{color:#ffd166;background:#3776ab30}.lang-kt{color:#ff9bce;background:#b1256b25}.lang-java{color:#ffad72;background:#e76f5125}.lang-html{color:#ff986e;background:#e34f2625}.lang-css{color:#8bdcff;background:#2965f125}.lang-json{color:#a9e6a3;background:#55a63025}.lang-md{color:#c6b5ff;background:#7952b325}.lang-xml{color:#a7d8ff;background:#2876a825}.lang-sh{color:#8de3bd;background:#16865b25}
+.hl .tag{color:#ff9b78}.hl .attr{color:#a9c9ff}.hl .punc{color:#aab4d0}.hl .prop{color:#8ed9f4}.hl .bool{color:#ffbf86}
+.toolbar .tool{display:flex;align-items:center;gap:7px}.toolbar .tool .ti{font-size:15px;opacity:.9}
+.top{background:linear-gradient(115deg,rgba(40,42,75,.76),rgba(22,34,57,.57));border-color:#c4caff25}
+.projectBar{letter-spacing:.2px}.editorShell{box-shadow:inset 0 1px #ffffff0a,0 16px 40px #0002}
+.tab{gap:8px}.file{gap:11px}
 </style></head>
 <body><div class="app">
 <header class="top glass"><button class="iconBtn" onclick="drawer(true)" aria-label="Open explorer">☰</button><div class="brandIcon">☾</div><div class="brand">MoonzyCode<small>CODE STUDIO</small></div><div class="grow"></div><button class="iconBtn" onclick="search(true)" title="Find">⌕</button><button class="iconBtn" onclick="save()" title="Save">⌑</button><button class="run" onclick="run()">▶ Run</button></header>
@@ -37,12 +45,45 @@ button,input,textarea{font:inherit}button{color:inherit;border:0;cursor:pointer;
 <script>
 const $=id=>document.getElementById(id),src=$('src');let db={},tabs=[],active='index.js',action='',timer,autoTimer,previewing=false;
 const samples={'index.js':'// Welcome to MoonzyCode ✨\nconst greet = (name) => {\n    console.log("Hello, " + name);\n};\ngreet("Developer");\n','app.html':'<!doctype html>\n<html>\n<head><title>My App</title></head>\n<body>\n    <h1>Hello, MoonzyCode!</h1>\n</body>\n</html>','style.css':'body {\n    margin: 0;\n    font-family: system-ui, sans-serif;\n}','main.py':'def greet(name):\n    print(f"Hello, {name}!")\n\ngreet("Developer")','MainActivity.kt':'fun main() {\n    println("Hello from Kotlin")\n}','README.md':'# My project\n\nBuilt with MoonzyCode.'};
-function ext(n){return(n.split('.').pop()||'').toLowerCase()}function language(n){return({js:'JavaScript',mjs:'JavaScript',ts:'TypeScript',html:'HTML',css:'CSS',py:'Python',kt:'Kotlin',java:'Java',json:'JSON',md:'Markdown',xml:'XML'})[ext(n)]||'Plain Text'}
+function ext(n){return(n.split('.').pop()||'').toLowerCase()}
+function language(n){return({js:'JavaScript',jsx:'JavaScript React',mjs:'JavaScript',cjs:'JavaScript',ts:'TypeScript',tsx:'TypeScript React',html:'HTML',htm:'HTML',css:'CSS',scss:'SCSS',sass:'Sass',less:'Less',py:'Python',kt:'Kotlin',kts:'Kotlin',java:'Java',json:'JSON',jsonc:'JSONC',md:'Markdown',mdx:'MDX',xml:'XML',svg:'SVG',sh:'Shell',bash:'Shell',yml:'YAML',yaml:'YAML',sql:'SQL',php:'PHP',go:'Go',rs:'Rust',c:'C',h:'C',cpp:'C++',cs:'C#',swift:'Swift',rb:'Ruby',dart:'Dart',txt:'Plain Text'})[ext(n)]||'Plain Text'}
+function languageIcon(n){let e=ext(n),map={js:['JS','js'],jsx:['JS','js'],mjs:['JS','js'],cjs:['JS','js'],ts:['TS','ts'],tsx:['TS','ts'],html:['5','html'],htm:['5','html'],css:['#','css'],scss:['S','css'],sass:['S','css'],less:['L','css'],py:['Py','py'],kt:['Kt','kt'],kts:['Kt','kt'],java:['J','java'],json:['{}','json'],jsonc:['{}','json'],md:['M↓','md'],mdx:['M↓','md'],xml:['< >','xml'],svg:['◇','xml'],sh:['$_','sh'],bash:['$_','sh'],yml:['Y','json'],yaml:['Y','json'],sql:['SQL','ts'],php:['PHP','html'],go:['Go','ts'],rs:['Rs','java'],c:['C','ts'],h:['C','ts'],cpp:['C++','ts'],cs:['C#','java'],swift:['Sw','java'],rb:['Rb','html'],dart:['D','ts'],txt:['TXT','md']};return map[e]||['··','md']}
+function iconNode(n){let [label,kind]=languageIcon(n),el=document.createElement('span');el.className='langIcon lang-'+kind;el.textContent=label;el.title=language(n);return el}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function persist(){try{localStorage.setItem('moonzy.workspace',JSON.stringify({db,tabs,active}));$('saveState').textContent='Workspace saved'}catch(e){$('saveState').textContent='Storage unavailable'}}
 function loadWorkspace(){try{let d=JSON.parse(localStorage.getItem('moonzy.workspace')||'null');if(d&&d.db&&Object.keys(d.db).length){db=d.db;tabs=Array.isArray(d.tabs)?d.tabs.filter(n=>db[n]):[];active=db[d.active]?d.active:Object.keys(db)[0]}}catch(e){}if(!Object.keys(db).length){Object.entries(samples).forEach(([n,c])=>db[n]={text:c,dirty:false});tabs=['index.js'];active='index.js'}}
-function paint(){let x=esc(src.value);x=x.replace(/("(?:[^"\\]|\\.)*"|'[^']*'|`[^`]*`)/g,'<i class="s">$1</i>').replace(/(\/\/[^\n]*|#[^\n]*)/g,'<i class="c">$1</i>').replace(/\b(const|let|var|function|return|if|else|for|while|new|import|from|export|async|await|fun|val|private|public|package|true|false|null|this|def|print|class|extends|try|catch|throw|switch|case|break|continue)\b/g,'<i class="k">$1</i>').replace(/\b(console|log|println|Math|String|Array|document|window)\b/g,'<i class="f">$1</i>').replace(/\b\d+\b/g,'<i class="n">$&</i>');$('hl').innerHTML=x+'\n';$('gutter').textContent=Array.from({length:Math.max(1,src.value.split('\n').length)},(_,i)=>i+1).join('\n');$('crumb').textContent=active;$('lang').textContent=language(active);$('pos').textContent='Ln '+src.value.slice(0,src.selectionStart).split('\n').length+', Col '+(src.selectionStart-src.value.lastIndexOf('\n',src.selectionStart-1))}
-function render(){ $('tabs').replaceChildren();tabs.forEach(n=>{if(!db[n])return;let b=document.createElement('button');b.className='tab'+(n===active?' active':'');let f=document.createElement('span');f.className='fname';f.textContent=n;let dirty=document.createElement('span');dirty.className='dirty';dirty.textContent=db[n].dirty?'●':'';let close=document.createElement('span');close.className='close';close.textContent='×';close.onclick=e=>{e.stopPropagation();closeTab(n)};b.append(f,dirty,close);b.onclick=()=>switchTo(n);$('tabs').append(b)});$('files').replaceChildren();Object.keys(db).forEach(n=>{let b=document.createElement('button');b.className='file'+(n===active?' active':'');let ico=document.createElement('span');ico.textContent=({js:'JS',html:'◇',css:'#',py:'Py',kt:'Kt',md:'M↓'})[ext(n)]||'·';let f=document.createElement('span');f.className='fname';f.textContent=n;let badge=document.createElement('span');badge.className='badge';badge.textContent=db[n].dirty?'UNSAVED':'';b.append(ico,f,badge);b.onclick=()=>{switchTo(n);drawer(false)};$('files').append(b)})}
+function paint(){
+ const code=src.value,e=ext(active),kw={
+ js:'const let var function return if else for while new import from export default async await class extends try catch throw switch case break continue typeof instanceof this delete of in void yield',
+ ts:'const let var function return if else for while new import from export default async await class extends try catch throw switch case break continue type interface enum implements public private protected readonly static abstract declare namespace module as satisfies keyof infer',
+ py:'def class return if elif else for while in is not and or import from as pass break continue try except finally raise with lambda yield async await self True False None global nonlocal',
+ kt:'fun val var return if else when for while do in is !is as class object interface data sealed enum companion override open abstract private public protected internal const lateinit suspend import package this super null true false',
+ java:'class interface enum record public private protected static final void int long short byte float double boolean char String return if else for while do switch case break continue new this super null true false try catch finally throw throws import package extends implements',
+ css:'important inherit initial unset revert auto none block flex grid inline inline-block absolute relative fixed sticky center cover contain',
+ html:'doctype html head body title meta link script style div span main section header footer nav article button input form label ul ol li a p h1 h2 h3 img table',
+ json:'true false null'
+ };
+ const keywords=new Set((kw[e]||'').split(/\s+/));
+ const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const tokens=/\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|<!--[\s\S]*?-->|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b|===|!==|=>|==|!=|<=|>=|&&|\|\||\+\+|--|[{}()[\].,:;<>+*/%=!?&|~-]/g;
+ let out='',last=0,m;
+ while((m=tokens.exec(code))!==null){
+  out+=esc(code.slice(last,m.index));let t=m[0],c='';
+  if(/^\/\/|^\/\*|^#|^<!--/.test(t))c='c';
+  else if(/^["'`]/.test(t))c='s';
+  else if(/^\d/.test(t))c='n';
+  else if(/^[{}()[\].,:;<>+*/%=!?&|~-]+$/.test(t))c='op';
+  else if(keywords.has(t))c=/^(true|false|null|None|True|False)$/.test(t)?'bool':'k';
+  else if(/^[A-Z][A-Za-z0-9_$]*$/.test(t))c='f';
+  else if(/^[A-Za-z_$][\w$]*$/.test(t)&&/^\s*\(/.test(code.slice(tokens.lastIndex)))c='f';
+  if((e==='html'||e==='htm'||e==='xml'||e==='svg')&&/^<\/?[A-Za-z]/.test(t))c='tag';
+  out+=c?'<i class="'+c+'">'+esc(t)+'</i>':esc(t);last=tokens.lastIndex;
+ }
+ out+=esc(code.slice(last));$('hl').innerHTML=out+'\n';
+ $('gutter').textContent=Array.from({length:Math.max(1,code.split('\n').length)},(_,i)=>i+1).join('\n');
+ $('crumb').textContent=active;$('lang').textContent=language(active);$('pos').textContent='Ln '+code.slice(0,src.selectionStart).split('\n').length+', Col '+(src.selectionStart-code.lastIndexOf('\n',src.selectionStart-1));
+}
+function render(){ $('tabs').replaceChildren();tabs.forEach(n=>{if(!db[n])return;let b=document.createElement('button');b.className='tab'+(n===active?' active':'');let f=document.createElement('span');f.className='fname';f.textContent=n;let dirty=document.createElement('span');dirty.className='dirty';dirty.textContent=db[n].dirty?'●':'';let close=document.createElement('span');close.className='close';close.textContent='×';close.onclick=e=>{e.stopPropagation();closeTab(n)};b.append(iconNode(n),f,dirty,close);b.onclick=()=>switchTo(n);$('tabs').append(b)});$('files').replaceChildren();Object.keys(db).forEach(n=>{let b=document.createElement('button');b.className='file'+(n===active?' active':'');let f=document.createElement('span');f.className='fname';f.textContent=n;let badge=document.createElement('span');badge.className='badge';badge.textContent=db[n].dirty?'UNSAVED':'';b.append(iconNode(n),f,badge);b.onclick=()=>{switchTo(n);drawer(false)};$('files').append(b)})}
 function switchTo(n){if(!db[n])return;db[active].text=src.value;active=n;if(!tabs.includes(n))tabs.push(n);src.value=db[n].text;paint();render();hidePreview();persist()}
 function changed(){db[active].text=src.value;db[active].dirty=true;paint();render();$('saveState').textContent='Unsaved changes';clearTimeout(autoTimer);if($('autoSave').checked)autoTimer=setTimeout(()=>{db[active].dirty=false;persist();render()},650)}
 function drawer(v){$('drawer').classList.toggle('show',v)}function terminal(v){$('term').classList.toggle('show',v);if(v)$('command').focus()}function search(v){$('findbar').classList.toggle('show',v);if(v)$('find').focus()}function settings(v){$('settings').classList.toggle('show',v)}
