@@ -23,7 +23,7 @@ function setFile(n,c){filename=n;code.value=c;saved=true;$('tabname').textConten
 function selectSample(n){if(!saved)files[filename]=code.value;setFile(n,files[n]??samples[n]??'')}
 function newFile(){let n=prompt('New file name','untitled.js');if(!n)return;files[n]='';setFile(n,'');let d=document.createElement('div');d.className='file active';d.innerHTML='<span class="dot"></span>'+esc(n);d.onclick=()=>selectSample(n);$('filetree').appendChild(d);code.focus()}
 function closeTab(){if(!saved&&!confirm('Discard unsaved changes?'))return;setFile('index.js',files['index.js']??samples['index.js'])}
-function saveFile(){Android.save(code.value)}
+function saveFile(){Android.save(code.value,filename)}
 function focusSearch(){let q=prompt('Find text in current file');if(!q)return;let i=code.value.indexOf(q);if(i>=0){code.focus();code.setSelectionRange(i,i+q.length);paint()}else term('Text not found: '+q,'err')}
 function term(s,t=''){let d=document.createElement('div');d.className=t;d.textContent=s;$('terminal').appendChild(d);$('terminal').scrollTop=$('terminal').scrollHeight}
 function clearTerminal(){$('terminal').innerHTML=''}
