@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1e1e1e;color:#d4d4d4;font:14px Consolas,monospace}
+#wrap{display:flex;height:100%;overflow:hidden}#nums{padding:12px 8px;color:#858585;background:#1e1e1e;text-align:right;user-select:none;line-height:1.55;min-width:42px}
+#code{flex:1;resize:none;border:0;outline:0;background:#1e1e1e;color:#d4d4d4;padding:12px 8px;line-height:1.55;font:14px/1.55 Consolas,monospace;white-space:pre;overflow:auto;tab-size:4}
+#status{position:fixed;bottom:0;right:0;background:#007acc;color:white;padding:3px 9px;font:11px Arial}
+</style></head><body>
+<div id="wrap"><div id="nums">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="// Start coding in MoonzyCode..."></textarea></div>
+<div id="status">UTF-8&nbsp; JavaScript</div>
+<script>
+const code=document.getElementById('code'),nums=document.getElementById('nums');
+function lines(){let n=code.value.split('\n').length;nums.textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}
+code.addEventListener('input',lines);code.addEventListener('scroll',()=>nums.scrollTop=code.scrollTop);
+code.addEventListener('keydown',e=>{
+ if(e.key==='Tab'){e.preventDefault();let a=code.selectionStart,b=code.selectionEnd;code.setRangeText('    ',a,b,'end');lines()}
+ if(e.key==='Enter'){let p=code.selectionStart,prev=code.value.slice(0,p).split('\n').pop(),indent=(prev.match(/^\s*/)||[''])[0];setTimeout(()=>{code.setRangeText(indent,code.selectionStart,code.selectionEnd,'end');lines()},0)}
+});
+window.getCode=()=>code.value;window.setCode=s=>{code.value=s;lines()};
+window.AndroidSave=()=>Android.save(code.value);
+window.addEventListener('load',()=>{code.value='// Welcome to MoonzyCode\n// VS Code-inspired Android editor\n\nfun main() {\n    println("Hello, MoonzyCode!")\n}\n';lines()});
+</script></body></html>
