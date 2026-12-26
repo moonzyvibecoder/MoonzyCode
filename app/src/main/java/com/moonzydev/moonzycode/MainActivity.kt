@@ -65,7 +65,7 @@ class MainActivity : Activity() {
         val commandRow = LinearLayout(this).apply { setPadding(7,5,7,7); setBackgroundColor(0xFF111111.toInt()) }
         val command = EditText(this).apply {
             hint="Enter command…"; setHintTextColor(0xFF777777.toInt()); setTextColor(-1)
-            textSize=13f; singleLine=true; setPadding(8,4,8,4)
+            textSize=13f; setSingleLine(true); setPadding(8,4,8,4)
             setBackgroundColor(0xFF252526.toInt())
         }
         commandRow.addView(command, LinearLayout.LayoutParams(0,48,1f))
