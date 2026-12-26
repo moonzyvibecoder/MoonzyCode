@@ -65,14 +65,14 @@ function paint(){
  };
  const keywords=new Set((kw[e]||'').split(/\s+/));
  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const tokens=/\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|<!--[\s\S]*?-->|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b|===|!==|=>|==|!=|<=|>=|&&|\|\||\+\+|--|[{}()[\].,:;<>+*/%=!?&|~-]/g;
+ const tokens=/\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|<!--[\s\S]*?-->|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b|===|!==|=>|==|!=|<=|>=|&&|\|\||\+\+|--|[{}()[\].,:;<> +*\/%=!?&|~-]/g;
  let out='',last=0,m;
  while((m=tokens.exec(code))!==null){
   out+=esc(code.slice(last,m.index));let t=m[0],c='';
   if(/^\/\/|^\/\*|^#|^<!--/.test(t))c='c';
   else if(/^["'`]/.test(t))c='s';
   else if(/^\d/.test(t))c='n';
-  else if(/^[{}()[\].,:;<>+*/%=!?&|~-]+$/.test(t))c='op';
+  else if(/^[{}()[\].,:;<> +*\/%=!?&|~-]+$/.test(t))c='op';
   else if(keywords.has(t))c=/^(true|false|null|None|True|False)$/.test(t)?'bool':'k';
   else if(/^[A-Z][A-Za-z0-9_$]*$/.test(t))c='f';
   else if(/^[A-Za-z_$][\w$]*$/.test(t)&&/^\s*\(/.test(code.slice(tokens.lastIndex)))c='f';
