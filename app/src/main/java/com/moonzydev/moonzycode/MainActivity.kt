@@ -6,19 +6,19 @@ import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
-import java.io.BufferedReader
-import java.io.InputStreamReader
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var currentUri: Uri? = null
     private var pendingSave = ""
     private var pendingSaveName = "untitled.txt"
-    private var shell: Process? = null
-    private var shellInput: java.io.DataOutputStream? = null
     private val openRequest = 100
     private val saveRequest = 101
 
@@ -31,20 +31,31 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
+            settings.allowContentAccess = false
+            settings.allowFileAccessFromFileURLs = false
+            settings.allowUniversalAccessFromFileURLs = false
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            settings.safeBrowsingEnabled = true
             webChromeClient = WebChromeClient()
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    val url = request?.url ?: return true
+                    return !(url.scheme == "file" && url.path?.startsWith("/android_asset/") == true)
+                }
+            }
             addJavascriptInterface(EditorBridge(), "Android")
             loadUrl("file:///android_asset/editor.html")
         }
         setContentView(web)
-        startShell()
     }
 
     private inner class EditorBridge {
         @JavascriptInterface fun openFile() { runOnUiThread { launchOpen() } }
         @JavascriptInterface fun save(content: String, name: String) { runOnUiThread { saveContent(content, name) } }
-        @JavascriptInterface fun saveAs(content: String, name: String) { runOnUiThread { pendingSave = content; pendingSaveName = name; launchSaveAs() } }
-        @JavascriptInterface fun terminal(command: String) { runOnUiThread { sendCommand(command) } }
+        @JavascriptInterface fun saveAs(content: String, name: String) {
+            runOnUiThread { pendingSave = content; pendingSaveName = name; launchSaveAs() }
+        }
+        @JavascriptInterface fun terminal(command: String) { runOnUiThread { runSafeCommand(command) } }
     }
 
     private fun launchOpen() {
@@ -61,9 +72,7 @@ class MainActivity : Activity() {
             pendingSave = content
             pendingSaveName = name
             launchSaveAs()
-            return
-        }
-        writeToUri(uri, content)
+        } else writeToUri(uri, content)
     }
 
     private fun launchSaveAs() {
@@ -79,9 +88,24 @@ class MainActivity : Activity() {
         try {
             contentResolver.openOutputStream(uri, "wt")?.bufferedWriter()?.use { it.write(content) }
             toast("File saved")
-        } catch (e: Exception) {
-            toast("Save failed: ${e.message}")
+        } catch (e: Exception) { toast("Save failed: ${e.message}") }
+    }
+
+    private fun runSafeCommand(raw: String) {
+        val command = raw.trim()
+        val output = when {
+            command == "help" -> "Safe commands: help, clear, pwd, whoami, date, echo <text>"
+            command == "clear" -> "__CLEAR__"
+            command == "pwd" -> "/storage/emulated/0"
+            command == "whoami" -> "moonzy-user"
+            command == "date" -> SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.getDefault()).format(Date())
+            command == "ls" -> "Use Explorer → Open to browse files on your device."
+            command.startsWith("echo ") -> command.removePrefix("echo ")
+            command.isEmpty() -> ""
+            else -> "Command not available in the safe built-in terminal. Type 'help'."
         }
+        val quoted = org.json.JSONObject.quote(output)
+        web.evaluateJavascript("window.appendTerminal($quoted)", null)
     }
 
     @Deprecated("Deprecated in Android API; retained for broad device compatibility")
@@ -90,10 +114,8 @@ class MainActivity : Activity() {
         if (resultCode != RESULT_OK || data?.data == null) return
         val uri = data.data!!
         try {
-            contentResolver.takePersistableUriPermission(
-                uri,
-                (data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
-            )
+            contentResolver.takePersistableUriPermission(uri, data.flags and
+                (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
         } catch (_: Exception) { }
         if (requestCode == openRequest) {
             currentUri = uri
@@ -104,9 +126,7 @@ class MainActivity : Activity() {
                 val quotedName = org.json.JSONObject.quote(name)
                 web.evaluateJavascript("window.setCode($quoted);window.setFileName($quotedName)", null)
                 toast("File opened")
-            } catch (e: Exception) {
-                toast("Open failed: ${e.message}")
-            }
+            } catch (e: Exception) { toast("Open failed: ${e.message}") }
         } else if (requestCode == saveRequest) {
             currentUri = uri
             writeToUri(uri, pendingSave)
@@ -115,40 +135,9 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun startShell() {
-        try {
-            shell = ProcessBuilder("/system/bin/sh").redirectErrorStream(true).start()
-            shellInput = java.io.DataOutputStream(shell!!.outputStream)
-            val process = shell!!
-            Thread {
-                BufferedReader(InputStreamReader(process.inputStream)).useLines { lines ->
-                    lines.forEach { line ->
-                        val quoted = org.json.JSONObject.quote(line)
-                        runOnUiThread { web.evaluateJavascript("window.appendTerminal($quoted)", null) }
-                    }
-                }
-            }.start()
-        } catch (e: Exception) {
-            val quoted = org.json.JSONObject.quote("Shell unavailable: ${e.message}")
-            web.post { web.evaluateJavascript("window.appendTerminal($quoted)", null) }
-        }
-    }
-
-    private fun sendCommand(command: String) {
-        if (command.isBlank()) return
-        try {
-            shellInput?.write((command + "\n").toByteArray(Charsets.UTF_8))
-            shellInput?.flush()
-        } catch (e: Exception) {
-            val quoted = org.json.JSONObject.quote("Command error: ${e.message}")
-            web.evaluateJavascript("window.appendTerminal($quoted)", null)
-        }
-    }
-
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 
     override fun onDestroy() {
-        shell?.destroy()
         web.destroy()
         super.onDestroy()
     }
