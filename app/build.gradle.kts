@@ -22,3 +22,10 @@ android {
     }
     buildFeatures { buildConfig = true }
 }
+
+tasks.register<Copy>("buildMoonzyCodeApk") {
+    dependsOn("assembleDebug")
+    from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
+    into(layout.buildDirectory.dir("outputs/apk/debug"))
+    rename { "MoonzyCode.apk" }
+}
