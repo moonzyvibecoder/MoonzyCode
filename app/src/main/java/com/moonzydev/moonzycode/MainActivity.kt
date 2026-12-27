@@ -26,8 +26,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         restoreDocumentUris()
 
-        window.statusBarColor = android.graphics.Color.rgb(12, 15, 20)
-        window.navigationBarColor = android.graphics.Color.rgb(18, 23, 32)
+        window.statusBarColor = android.graphics.Color.rgb(30, 30, 30)
+        window.navigationBarColor = android.graphics.Color.rgb(37, 37, 38)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
@@ -35,7 +35,7 @@ class MainActivity : Activity() {
         }
 
         web = WebView(this).apply {
-            setBackgroundColor(android.graphics.Color.rgb(12, 15, 20))
+            setBackgroundColor(android.graphics.Color.rgb(30, 30, 30))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
