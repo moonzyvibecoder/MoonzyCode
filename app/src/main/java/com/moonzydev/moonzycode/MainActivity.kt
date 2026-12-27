@@ -174,7 +174,6 @@ class MainActivity : Activity() {
         }
         val consoleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            visibility = View.GONE
             addView(commandInput, LinearLayout.LayoutParams(0, dp(42), 1f))
             addView(button("Run", true) { executeCommand() }, lp(-2, 42).apply { leftMargin = dp(6) })
         }
@@ -209,7 +208,6 @@ class MainActivity : Activity() {
             }
             override fun afterTextChanged(s: Editable?) {}
         })
-        editor.setOnSelectionChangedCompat { updateStatus() }
         explorerPanel = LinearLayout(this)
     }
 
