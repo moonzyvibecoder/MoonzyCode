@@ -1,3 +1,11 @@
+## 1.1.1 - Explorer, Preview, and Lua family
+
+- Added local Ace syntax modes for Lua and Luau, including basic Roblox API-aware highlighting.
+- Added Lua and Luau starter snippets.
+- Upgraded Explorer with collapsible folder hierarchy, nested workspace paths, and file filtering.
+- Added HTML preview refresh and mobile, tablet, and fit-width viewport controls.
+- Rust and Go syntax modes remain bundled alongside the existing language modes.
+
 # MoonzyCode Changelog
 
 All notable changes to MoonzyCode are documented here.
