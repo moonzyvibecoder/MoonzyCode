@@ -1,34 +1,43 @@
 # MoonzyCode
 
-Starter Android Studio project for a VS Code-inspired mobile code editor.
+A lightweight Android code editor built with Kotlin and a local WebView editor UI.
 
-## Target
-- Minimum Android: 8.0 / API 26
-- Native ABI filter: `arm64-v8a` only
-- Kotlin + Android Views + WebView editor
-- File open via Android Storage Access Framework
-- Integrated interactive Android shell (`/system/bin/sh`)
+## Working features
 
-## Build
-1. Open this folder in Android Studio (recent version).
-2. Allow Gradle sync and install the Android SDK Platform 35.
-3. Connect an ARM64 Android device or use an ARM64 emulator.
-4. Build > Build Bundle(s) / APK(s) > Build APK(s).
+- Multi-file editor tabs and an in-app Explorer.
+- Local workspace persistence through WebView storage, so files and open tabs survive normal app restarts.
+- Create, rename, duplicate, close, and delete editor files.
+- Android Storage Access Framework integration for opening files and saving them back to the selected document.
+- Per-file document URI tracking, so saving one tab does not overwrite the last file opened in another tab.
+- Find next, replace selected match, JSON formatting, comment/uncomment, auto-indent, word wrap, font-size and theme settings.
+- HTML preview for local .html files.
+- JavaScript runner for basic JavaScript snippets. It is not Node.js and does not support npm packages or native modules.
+- A real, restricted workspace terminal. It performs file operations inside MoonzyCode's private app workspace; it is not a general Android shell.
 
-The APK's native ABI filter is arm64-v8a. Android framework bytecode itself is architecture-independent.
+## Workspace terminal commands
 
-## Important terminal limitation
-The included terminal is Android's own `/system/bin/sh`, not a full GNU/Linux distribution. It does not bundle Python, Node.js, Git, Bash, or a Linux root filesystem. A true Linux userland requires integrating and packaging a compatible ARM64 userspace (for example a proot-based environment), handling its licenses, storage, process lifecycle, and Android restrictions. This starter deliberately does not claim that those runtimes are already available.
+- help, clear, pwd, whoami, date, ls
+- mkdir <folder>
+- touch <file>
+- cat <file>
+- write <file> <text>
+- echo <text>
 
-## Current starter features
-- Dark mobile editor surface
-- Multi-line editing, indentation and line numbers
-- Open document using Android document picker
-- Terminal command input and output
-- Run button placeholder
+Terminal file operations are confined to the app-private workspace directory. They do not access arbitrary device paths or run arbitrary shell commands.
 
-## Known next steps
-- Replace the starter textarea with a bundled offline editor engine such as CodeMirror 6 or Monaco-compatible alternative.
-- Implement robust save-as and file-tree workspace using SAF.
-- Add language servers, syntax themes, tabs, search/replace, and a real ARM64 Linux environment.
-- Add tests and validate on Android 8 / API 26 devices.
+## Build a debug APK
+
+1. Open the repository in Android Studio.
+2. Install Android SDK Platform 35 and use JDK 17.
+3. Run gradle :app:assembleDebug (or use Build > Build APK(s)).
+4. The output is app/build/outputs/apk/debug/app-debug.apk.
+
+The GitHub Actions workflow also builds a debug APK and uploads it as an artifact. Debug APKs are for testing, not Play Store release builds.
+
+## Current limitations
+
+- The editor uses a lightweight textarea/highlighter implementation, not Monaco or CodeMirror.
+- JavaScript execution is basic; Node.js, npm, Python, Kotlin, language servers, and debugger integration are not included.
+- The built-in terminal is intentionally restricted to MoonzyCode's private workspace, not a full Linux environment.
+- Workspace files and files opened through Android's document picker are separate storage locations; use Open/Save to exchange files between them.
+- Test on a physical Android device before treating a build as stable.
