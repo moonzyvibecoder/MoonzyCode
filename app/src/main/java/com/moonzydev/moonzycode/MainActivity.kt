@@ -394,21 +394,39 @@ class MainActivity : Activity() {
     }
 
     private fun highlightSyntax() {
-        val e = editor.text
-        if (e.isEmpty()) return
-        val patterns = listOf(
-            Pattern.compile("//[^\\n]*|--[^\\n]*|#[^\\n]*") to Color.rgb(112, 132, 159),
-            Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'") to Color.rgb(157, 211, 166),
-            Pattern.compile("\\b( local |function|end|if|then|else|elseif|for|while|do|return|break|continue|and|or|not|nil|true|false|fn|let|mut|pub|use|struct|impl|const|var|class|import|from|def|print )\\b".replace(" ", "")) to Color.rgb(196, 169, 255),
-            Pattern.compile("\\b\\d+(?:\\.\\d+)?\\b") to Color.rgb(255, 190, 130)
-        )
-        val start = editor.selectionStart
-        val end = editor.selectionEnd
-        patterns.forEach { (pattern, color) ->
-            val matcher = pattern.matcher(e)
-            while (matcher.find()) e.setSpan(ForegroundColorSpan(color), matcher.start(), matcher.end(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val text = editor.text
+        if (text.isEmpty()) return
+        text.getSpans(0, text.length, ForegroundColorSpan::class.java).forEach { text.removeSpan(it) }
+        val ext = activeFile.substringAfterLast('.', "").lowercase()
+        val commentPattern = when (ext) {
+            "py", "sh", "rb", "yaml", "yml", "toml" -> "#[^\\n]*"
+            "html", "htm", "xml" -> "<!--[\\s\\S]*?-->"
+            "css" -> "/\\*[\\s\\S]*?\\*/"
+            else -> "//[^\\n]*|--[^\\n]*"
         }
-        editor.setSelection(start.coerceIn(0, e.length), end.coerceIn(0, e.length))
+        val keywords = when (ext) {
+            "lua", "luau" -> "and|break|do|else|elseif|end|false|for|function|if|in|local|nil|not|or|repeat|return|then|true|until|while|continue|export|type"
+            "rs" -> "as|async|await|break|const|continue|crate|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|static|struct|super|trait|true|type|unsafe|use|where|while"
+            "py" -> "and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield"
+            "js", "mjs", "ts", "tsx", "jsx" -> "async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|export|extends|false|finally|for|from|function|if|import|in|instanceof|let|new|null|of|return|static|super|switch|this|throw|true|try|typeof|var|void|while|yield|interface|type|enum|implements|public|private"
+            "kt" -> "as|break|class|continue|do|else|false|for|fun|if|in|interface|is|null|object|package|return|super|this|throw|true|try|typealias|val|var|when|while|suspend|data|sealed|override"
+            "java" -> "abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|if|implements|import|instanceof|int|interface|long|native|new|null|package|private|protected|public|return|short|static|super|switch|this|throw|throws|try|void|while"
+            else -> "break|case|class|const|continue|default|else|false|for|function|if|import|let|new|null|return|true|try|var|while"
+        }
+        val patterns = listOf(
+            Pattern.compile(commentPattern) to Color.rgb(106, 153, 85),
+            Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|`[^`]*`") to Color.rgb(206, 145, 120),
+            Pattern.compile("\\b($keywords)\\b") to Color.rgb(86, 156, 214),
+            Pattern.compile("\\b\\d+(?:\\.\\d+)?\\b") to Color.rgb(181, 206, 168),
+            Pattern.compile("\\b[A-Z][A-Z0-9_]{2,}\\b") to Color.rgb(78, 201, 176)
+        )
+        val selectionStart = editor.selectionStart
+        val selectionEnd = editor.selectionEnd
+        patterns.forEach { (pattern, color) ->
+            val matcher = pattern.matcher(text)
+            while (matcher.find()) text.setSpan(ForegroundColorSpan(color), matcher.start(), matcher.end(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        editor.setSelection(selectionStart.coerceIn(0, text.length), selectionEnd.coerceIn(0, text.length))
     }
 
     private fun newFile() {
@@ -612,10 +630,21 @@ class MainActivity : Activity() {
     }
 
     private fun previewHtml() {
-        if (!activeFile.endsWith(".html", true) && !activeFile.endsWith(".htm", true)) { toast("Buka file HTML untuk preview"); return }
-        val rendered = android.text.Html.fromHtml(editor.text.toString(), android.text.Html.FROM_HTML_MODE_COMPACT)
-        val view = TextView(this).apply { text = rendered; textSize = 16f; setTextColor(Color.DKGRAY); setPadding(dp(16), dp(16), dp(16), dp(16)); setBackgroundColor(Color.WHITE) }
-        AlertDialog.Builder(this).setTitle("HTML Preview (native text rendering)").setView(ScrollView(this).apply { addView(view) }).setPositiveButton("Close", null).show()
+        if (!activeFile.endsWith(".html", true) && !activeFile.endsWith(".htm", true)) {
+            toast("Open an HTML file to preview")
+            return
+        }
+        val preview = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            webViewClient = WebViewClient()
+            loadDataWithBaseURL("https://moonzycode.local/", editor.text.toString(), "text/html", "UTF-8", null)
+        }
+        val dialog = AlertDialog.Builder(this).setTitle("Preview · " + activeFile)
+            .setView(preview).setPositiveButton("Close", null).create()
+        dialog.setOnDismissListener { preview.destroy() }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.96).toInt(), (resources.displayMetrics.heightPixels * 0.82).toInt())
     }
 
     private fun toggleTerminal() { if (terminalVisible) hideConsole() else showConsole() }
@@ -881,27 +910,29 @@ class MainActivity : Activity() {
             .putString("tabs", JSONArray(openTabs).toString()).apply()
     }
 
-    private fun restoreWorkspace(): Boolean = try {
-        val raw = workspacePrefs.getString("files", null) ?: return false
-        val json = JSONObject(raw)
-        restoringWorkspace = true
-        files.clear()
-        json.keys().forEach { key -> files[key] = json.optString(key, "") }
-        activeFile = workspacePrefs.getString("active", "index.lua") ?: "index.lua"
-        openTabs.clear()
-        val savedTabs = JSONArray(workspacePrefs.getString("tabs", "[]"))
-        for (i in 0 until savedTabs.length()) {
-            val name = savedTabs.optString(i)
-            if (files.containsKey(name) && !openTabs.contains(name)) openTabs.add(name)
+    private fun restoreWorkspace(): Boolean {
+        return try {
+            val raw = workspacePrefs.getString("files", null) ?: return false
+            val json = JSONObject(raw)
+            restoringWorkspace = true
+            files.clear()
+            json.keys().forEach { key -> files[key] = json.optString(key, "") }
+            activeFile = workspacePrefs.getString("active", "index.lua") ?: "index.lua"
+            openTabs.clear()
+            val savedTabs = JSONArray(workspacePrefs.getString("tabs", "[]"))
+            for (i in 0 until savedTabs.length()) {
+                val name = savedTabs.optString(i)
+                if (files.containsKey(name) && !openTabs.contains(name)) openTabs.add(name)
+            }
+            if (files.isEmpty()) files["index.lua"] = ""
+            if (!files.containsKey(activeFile)) activeFile = files.keys.first()
+            if (openTabs.isEmpty()) openTabs.add(activeFile)
+            restoringWorkspace = false
+            true
+        } catch (_: Exception) {
+            restoringWorkspace = false
+            false
         }
-        if (files.isEmpty()) files["index.lua"] = ""
-        if (!files.containsKey(activeFile)) activeFile = files.keys.first()
-        if (openTabs.isEmpty()) openTabs.add(activeFile)
-        restoringWorkspace = false
-        true
-    } catch (_: Exception) {
-        restoringWorkspace = false
-        false
     }
 
     private fun showCommandPalette() {
