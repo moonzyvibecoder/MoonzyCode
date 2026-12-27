@@ -96,6 +96,15 @@ class MainActivity : Activity() {
         startActivityForResult(intent, openRequest)
     }
 
+    private fun notifySaveResult(name: String, content: String, success: Boolean) {
+        val quotedName = JSONObject.quote(name)
+        val quotedContent = JSONObject.quote(content)
+        web.evaluateJavascript(
+            "window.onAndroidSaveResult($quotedName,$quotedContent,$success)",
+            null
+        )
+    }
+
     private fun saveContent(content: String, rawName: String) {
         val name = safeDocumentName(rawName)
         val uri = fileUris[name]
@@ -103,6 +112,8 @@ class MainActivity : Activity() {
             pendingSave = content
             pendingSaveName = name
             launchSaveAs()
+        } else {
+            notifySaveResult(name, content, true)
         }
     }
 
@@ -180,7 +191,14 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated Android document-picker callback retained for broad device compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != RESULT_OK || data?.data == null) return
+        if (resultCode != RESULT_OK || data?.data == null) {
+            if (requestCode == saveRequest) {
+                notifySaveResult(pendingSaveName, pendingSave, false)
+                pendingSave = ""
+                pendingSaveName = "untitled.txt"
+            }
+            return
+        }
 
         val uri = data.data!!
         takeUriPermission(uri, data.flags)
@@ -207,9 +225,10 @@ class MainActivity : Activity() {
             }
         } else if (requestCode == saveRequest) {
             val name = pendingSaveName
-            if (writeToUri(uri, pendingSave)) {
-                rememberDocumentUri(name, uri)
-            }
+            val content = pendingSave
+            val success = writeToUri(uri, content)
+            if (success) rememberDocumentUri(name, uri)
+            notifySaveResult(name, content, success)
             pendingSave = ""
             pendingSaveName = "untitled.txt"
         }
