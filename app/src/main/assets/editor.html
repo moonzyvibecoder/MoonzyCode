@@ -210,6 +210,8 @@ html,body{background:#1e1e1e;color:#ccc}
  .status{gap:6px}
 }
 
+
+#aceEditor{position:absolute;inset:0;width:100%;height:100%;font-size:15px;background:#1e1e1e}.editArea{position:relative;min-width:0;min-height:0;overflow:hidden}#src{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-10px!important;top:-10px!important}.ace_editor{font-family:Consolas,'Courier New',monospace!important;line-height:1.55!important}.ace_gutter{background:#1e1e1e!important;color:#858585!important}.ace_gutter-active-line{background:#2a2d2e!important}.ace_marker-layer .ace_active-line{background:#282828!important}
 </style></head>
 <body><div class="app">
 <header class="top glass"><button class="iconBtn" onclick="drawer(true)" aria-label="Open explorer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="brandIcon">M</div><div class="brand">MoonzyCode<small>ANDROID CODE EDITOR · v1.1.0</small></div><div class="grow"></div><button class="iconBtn" onclick="search(true)" title="Find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></button><button class="iconBtn" onclick="save()" title="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></button><button class="run" onclick="run()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg> Run</button></header>
@@ -217,7 +219,7 @@ html,body{background:#1e1e1e;color:#ccc}
 <main class="workspace"><div class="projectBar glass"><span class="dot"></span><strong>MY WORKSPACE</strong><span>›</span><span id="crumb">index.js</span><span class="grow"></span><span id="saveState">All changes saved</span></div>
 <div class="tabs glass" id="tabs"></div>
 <div class="findbar glass" id="findbar"><input id="find" placeholder="Find in file"><input id="replace" placeholder="Replace"><button class="iconBtn" onclick="findNext()">↵</button><button class="iconBtn" onclick="replaceOne()" title="Replace next">↻</button><button class="iconBtn" onclick="replaceAll()" title="Replace all">All</button><button class="iconBtn" onclick="search(false)" title="Close">×</button></div>
-<div class="editorShell" id="editorShell"><div class="gutter" id="gutter">1</div><div class="editArea"><pre class="hl" id="hl"></pre><textarea class="src" id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea><div class="preview" id="preview"><div class="previewTop"><span>HTML Preview</span><button type="button" onclick="hidePreview()">Close preview ×</button></div><iframe id="previewFrame" sandbox="allow-scripts"></iframe></div></div></div>
+<div class="editorShell" id="editorShell"><div class="editArea"><div id="aceEditor" aria-label="Code editor"></div><textarea id="src" aria-hidden="true" tabindex="-1"></textarea><div class="preview" id="preview"><div class="previewTop"><span>HTML Preview</span><button type="button" onclick="hidePreview()">Close preview ×</button></div><iframe id="previewFrame" sandbox="allow-scripts"></iframe></div></div></div>
 <div class="status glass"><span>● <span id="status">Ready</span></span><span id="lang">JavaScript</span><span>UTF-8</span><span class="grow"></span><span id="pos">Ln 1, Col 1</span></div></main>
 <nav class="nav glass"><button class="active" onclick="setNav(this);drawer(true)"><b>▤</b>Files</button><button onclick="setNav(this);search(true)"><b>⌕</b>Search</button><button onclick="setNav(this);terminal(true)"><b>⌁</b>Console</button><button onclick="setNav(this);settings(true)"><b>⚙</b>Settings</button></nav></div>
 <div class="overlay" id="drawer" onclick="if(event.target===this)drawer(false)"><aside class="drawer"><div class="dhead">☾　Explorer <button class="iconBtn" onclick="drawer(false)">×</button></div><div class="sectionLabel">WORKSPACE FILES</div><div class="files" id="files"></div><div class="dactions"><button onclick="newFile();drawer(false)">＋ New file</button><button onclick="openFile();drawer(false)">↗ Open device</button><button onclick="rename()">✎ Rename</button><button onclick="removeFile()">⌫ Delete</button><button onclick="duplicateFile()">▣ Duplicate</button><button onclick="save()">⌑ Save file</button></div></aside></div>
@@ -227,8 +229,24 @@ html,body{background:#1e1e1e;color:#ccc}
 <div class="modal" id="snippets"><div class="dialog"><h3>Insert snippet</h3><div class="snippetList" id="snippetList"></div><div class="dialogActions" style="margin-top:12px"><button onclick="snippets(false)">Close</button></div></div></div>
 <div class="modal" id="settings"><div class="dialog"><h3>Editor settings</h3><div class="settingRow"><span>Color theme</span><select id="theme" onchange="applySettings()"><option value="midnight">Dark (VS Code)</option></select></div><div class="settingRow"><span>Font size</span><select id="fontSize" onchange="applySettings()"><option>12</option><option>13</option><option selected>14</option><option>15</option><option>16</option><option>18</option></select></div><div class="settingRow"><span>Word wrap</span><input type="checkbox" id="wordWrap" onchange="applySettings()"></div><div class="settingRow"><span>Auto-save workspace</span><input type="checkbox" id="autoSave" checked onchange="applySettings()"></div><div class="dialogActions" style="margin-top:15px"><button class="ok" onclick="settings(false)">Done</button></div></div></div>
 <div class="extraKeys" id="extraKeys"><button data-insert="TAB">Tab</button><button data-insert="BRACES">{ }</button><button data-insert="PARENS">( )</button><button data-insert="BRACKETS">[ ]</button><button data-insert="&lt;">&lt;</button><button data-insert="&gt;">&gt;</button><button data-insert="ARROW">=&gt;</button><button data-insert="QUOTE">"</button><button data-insert="APOSTROPHE">'</button><button data-insert=";">;</button><button data-insert="/">/</button></div><div class="toast" id="toast"></div>
+<script src="ace/ace.js"></script>
+<script src="ace/ext-language_tools.js"></script>
+<script src="ace/theme-tomorrow_night.js"></script>
+<script src="ace/mode-javascript.js"></script>
+<script src="ace/mode-html.js"></script>
+<script src="ace/mode-css.js"></script>
+<script src="ace/mode-json.js"></script>
+<script src="ace/mode-python.js"></script>
+<script src="ace/mode-java.js"></script>
+<script src="ace/mode-xml.js"></script>
+<script src="ace/mode-markdown.js"></script>
+<script src="ace/mode-yaml.js"></script>
+<script src="ace/mode-sql.js"></script>
+<script src="ace/mode-sh.js"></script>
+<script src="ace/mode-rust.js"></script>
+<script src="ace/mode-golang.js"></script>
 <script>
-const $=id=>document.getElementById(id),src=$('src');let db={},tabs=[],active='index.js',action='',timer,autoTimer,previewing=false,confirmCallback=null;
+const $=id=>document.getElementById(id),src=window.src,aceEditor=window.aceEditor;let db={},tabs=[],active='index.js',action='',timer,autoTimer,previewing=false,confirmCallback=null;
 const samples={'index.js':'// Welcome to MoonzyCode\nconst greet = (name) => {\n    console.log("Hello, " + name);\n};\ngreet("Developer");\n','app.html':'<!doctype html>\n<html>\n<head><title>My App</title></head>\n<body>\n    <h1>Hello, MoonzyCode!</h1>\n</body>\n</html>','style.css':'body {\n    margin: 0;\n    font-family: system-ui, sans-serif;\n}','main.py':'def greet(name):\n    print(f"Hello, {name}!")\n\ngreet("Developer")','MainActivity.kt':'fun main() {\n    println("Hello from Kotlin")\n}','README.md':'# My project\n\nBuilt with MoonzyCode.'};
 function ext(n){return(n.split('.').pop()||'').toLowerCase()}
 function language(n){return({js:'JavaScript',jsx:'JavaScript React',mjs:'JavaScript',cjs:'JavaScript',ts:'TypeScript',tsx:'TypeScript React',html:'HTML',htm:'HTML',css:'CSS',scss:'SCSS',sass:'Sass',less:'Less',py:'Python',kt:'Kotlin',kts:'Kotlin',java:'Java',json:'JSON',jsonc:'JSONC',md:'Markdown',mdx:'MDX',xml:'XML',svg:'SVG',sh:'Shell',bash:'Shell',yml:'YAML',yaml:'YAML',sql:'SQL',php:'PHP',go:'Go',rs:'Rust',c:'C',h:'C',cpp:'C++',cs:'C#',swift:'Swift',rb:'Ruby',dart:'Dart',txt:'Plain Text'})[ext(n)]||'Plain Text'}
@@ -237,37 +255,7 @@ function iconNode(n){let [label,kind]=languageIcon(n),el=document.createElement(
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function persist(){try{localStorage.setItem('moonzy.workspace',JSON.stringify({db,tabs,active}));$('saveState').textContent='Workspace saved'}catch(e){$('saveState').textContent='Storage unavailable'}}
 function loadWorkspace(){try{let d=JSON.parse(localStorage.getItem('moonzy.workspace')||'null');if(d&&d.db&&Object.keys(d.db).length){db=d.db;tabs=Array.isArray(d.tabs)?d.tabs.filter(n=>db[n]):[];active=db[d.active]?d.active:Object.keys(db)[0]}}catch(e){}if(!Object.keys(db).length){Object.entries(samples).forEach(([n,c])=>db[n]={text:c,dirty:false});tabs=['index.js'];active='index.js'}}
-function paint(){
- const code=src.value,e=ext(active),kw={
- js:'const let var function return if else for while new import from export default async await class extends try catch throw switch case break continue typeof instanceof this delete of in void yield',
- ts:'const let var function return if else for while new import from export default async await class extends try catch throw switch case break continue type interface enum implements public private protected readonly static abstract declare namespace module as satisfies keyof infer',
- py:'def class return if elif else for while in is not and or import from as pass break continue try except finally raise with lambda yield async await self True False None global nonlocal',
- kt:'fun val var return if else when for while do in is !is as class object interface data sealed enum companion override open abstract private public protected internal const lateinit suspend import package this super null true false',
- java:'class interface enum record public private protected static final void int long short byte float double boolean char String return if else for while do switch case break continue new this super null true false try catch finally throw throws import package extends implements',
- css:'important inherit initial unset revert auto none block flex grid inline inline-block absolute relative fixed sticky center cover contain',
- html:'doctype html head body title meta link script style div span main section header footer nav article button input form label ul ol li a p h1 h2 h3 img table',
- json:'true false null'
- };
- const keywords=new Set((kw[e]||'').split(/\s+/));
- const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const tokens=/\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|<!--[\s\S]*?-->|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b|===|!==|=>|==|!=|<=|>=|&&|\|\||\+\+|--|[{}()[\].,:;<> +*\/%=!?&|~-]/g;
- let out='',last=0,m;
- while((m=tokens.exec(code))!==null){
-  out+=esc(code.slice(last,m.index));let t=m[0],c='';
-  if(/^\/\/|^\/\*|^#|^<!--/.test(t))c='c';
-  else if(/^["'`]/.test(t))c='s';
-  else if(/^\d/.test(t))c='n';
-  else if(/^[{}()[\].,:;<> +*\/%=!?&|~-]+$/.test(t))c='op';
-  else if(keywords.has(t))c=/^(true|false|null|None|True|False)$/.test(t)?'bool':'k';
-  else if(/^[A-Z][A-Za-z0-9_$]*$/.test(t))c='f';
-  else if(/^[A-Za-z_$][\w$]*$/.test(t)&&/^\s*\(/.test(code.slice(tokens.lastIndex)))c='f';
-  if((e==='html'||e==='htm'||e==='xml'||e==='svg')&&/^<\/?[A-Za-z]/.test(t))c='tag';
-  out+=c?'<i class="'+c+'">'+esc(t)+'</i>':esc(t);last=tokens.lastIndex;
- }
- out+=esc(code.slice(last));$('hl').innerHTML=out+'\n';
- $('gutter').textContent=Array.from({length:Math.max(1,code.split('\n').length)},(_,i)=>i+1).join('\n');
- $('crumb').textContent=active;$('lang').textContent=language(active);$('pos').textContent='Ln '+code.slice(0,src.selectionStart).split('\n').length+', Col '+(src.selectionStart-code.lastIndexOf('\n',src.selectionStart-1));
-}
+function paint(){const e=ext(active);const modes={js:'javascript',jsx:'javascript',mjs:'javascript',cjs:'javascript',ts:'javascript',tsx:'javascript',html:'html',htm:'html',css:'css',scss:'css',sass:'css',less:'css',py:'python',kt:'java',kts:'java',java:'java',json:'json',jsonc:'json',md:'markdown',mdx:'markdown',xml:'xml',svg:'xml',sh:'sh',bash:'sh',yml:'yaml',yaml:'yaml',sql:'sql',go:'golang',rs:'rust'};aceEditor.session.setMode('ace/mode/'+(modes[e]||'text'));$('crumb').textContent=active;$('lang').textContent=language(active);const p=aceEditor.getCursorPosition();$('pos').textContent='Ln '+(p.row+1)+', Col '+(p.column+1)}
 function render(){ $('tabs').replaceChildren();tabs.forEach(n=>{if(!db[n])return;let b=document.createElement('button');b.className='tab'+(n===active?' active':'');let f=document.createElement('span');f.className='fname';f.textContent=n;let dirty=document.createElement('span');dirty.className='dirty';dirty.textContent=db[n].dirty?'●':'';let close=document.createElement('span');close.className='close';close.textContent='×';close.onclick=e=>{e.stopPropagation();closeTab(n)};b.append(iconNode(n),f,dirty,close);b.onclick=()=>switchTo(n);$('tabs').append(b)});$('files').replaceChildren();Object.keys(db).forEach(n=>{let b=document.createElement('button');b.className='file'+(n===active?' active':'');let f=document.createElement('span');f.className='fname';f.textContent=n;let badge=document.createElement('span');badge.className='badge';badge.textContent=db[n].dirty?'UNSAVED':'';b.append(iconNode(n),f,badge);b.onclick=()=>{switchTo(n);drawer(false)};$('files').append(b)})}
 function switchTo(n){if(!db[n])return;db[active].text=src.value;active=n;if(!tabs.includes(n))tabs.push(n);src.value=db[n].text;paint();render();hidePreview();persist()}
 function changed(){const file=active;db[file].text=src.value;db[file].dirty=true;paint();render();$('saveState').textContent='Unsaved changes';clearTimeout(autoTimer);if($('autoSave').checked)autoTimer=setTimeout(()=>{if(db[file])db[file].dirty=false;persist();render()},650)}
@@ -406,6 +394,7 @@ function previewHTML(){if(ext(active)!=='html')return toast('Open an .html file 
 function hidePreview(){if(previewing){$('preview').classList.remove('show');previewing=false;$('status').textContent='Ready'}}
 function applySettings(){
  const root=document.documentElement;
+ aceEditor.setFontSize(Number($('fontSize').value)||15);aceEditor.session.setUseWrapMode($('wordWrap').checked);
  const palette={bg:'#1e1e1e',panel:'#252526',panel2:'#2d2d30',line:'#383838',text:'#cccccc',muted:'#858585',accent:'#007acc',accentSoft:'#094771',editor:'#1e1e1e',code:'#d4d4d4'};
  Object.entries(palette).forEach(([key,value])=>root.style.setProperty('--'+key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value));
  root.style.setProperty('--font',$('fontSize').value+'px');
@@ -427,12 +416,9 @@ document.querySelectorAll('#extraKeys [data-insert]').forEach(b=>{
  b.addEventListener('mousedown',e=>e.preventDefault());
  b.addEventListener('click',()=>insertExtra(b.dataset.insert));
 });
-src.addEventListener('focus',()=>{if(window.innerWidth<760)$('extraKeys').classList.add('show')});
-src.addEventListener('blur',()=>setTimeout(()=>{
- if(!document.activeElement?.closest?.('#extraKeys'))$('extraKeys').classList.remove('show');
-},120));
+aceEditor.on('focus',function(){if(window.innerWidth<760)$('extraKeys').classList.add('show')});aceEditor.on('blur',function(){setTimeout(function(){if(!document.activeElement || !document.activeElement.closest('#extraKeys'))$('extraKeys').classList.remove('show')},120)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('confirmDialog').classList.contains('show'))answerConfirm(false);else if($('modal').classList.contains('show'))modal(false);else if($('snippets').classList.contains('show'))snippets(false);else if($('settings').classList.contains('show'))settings(false);else if($('term').classList.contains('show'))terminal(false);else if($('drawer').classList.contains('show'))drawer(false);else hidePreview()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search(true)}});
-src.addEventListener('input',changed);src.addEventListener('scroll',()=>{$('hl').scrollTop=src.scrollTop;$('hl').scrollLeft=src.scrollLeft;$('gutter').scrollTop=src.scrollTop});src.addEventListener('click',paint);src.addEventListener('keyup',paint);src.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();src.setRangeText('    ',src.selectionStart,src.selectionEnd,'end');changed()}else if(e.key==='Enter'){let p=src.selectionStart,l=src.value.slice(0,p).split('\n').pop(),i=(l.match(/^\s*/)||[''])[0];if(/[\[{:]\s*$/.test(l))i+='    ';e.preventDefault();src.setRangeText('\n'+i,p,src.selectionEnd,'end');changed()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search(true)}else if(e.key==='Escape')hidePreview()});
+aceEditor.session.on('change',function(){if(!window.__aceSyncing)changed()});aceEditor.selection.on('changeCursor',paint);aceEditor.selection.on('changeSelection',paint);aceEditor.commands.addCommand({name:'saveFile',bindKey:{win:'Ctrl-S',mac:'Command-S'},exec:save});aceEditor.commands.addCommand({name:'findFile',bindKey:{win:'Ctrl-F',mac:'Command-F'},exec:function(){search(true)}});
 $('command').addEventListener('keydown',e=>{if(e.key==='Enter')command()});$('mvalue').addEventListener('keydown',e=>{if(e.key==='Enter')confirmModal()});
 window.onAndroidSaveResult=function(name,content,success){
  if(!db[name])return;
