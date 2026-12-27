@@ -338,15 +338,6 @@ class MainActivity : Activity() {
         web.evaluateJavascript("window.appendTerminal($quoted)", null)
     }
 
-    private fun launchSaveAs() {
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TITLE, pendingSaveName)
-        }
-        startActivityForResult(intent, saveRequest)
-    }
-
     @Deprecated("Deprecated for broad device compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
