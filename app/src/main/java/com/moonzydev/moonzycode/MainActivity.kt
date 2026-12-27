@@ -13,10 +13,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import org.json.JSONObject
-import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -25,10 +21,6 @@ class MainActivity : Activity() {
     private var pendingSaveName = "untitled.txt"
     private val openRequest = 100
     private val saveRequest = 101
-    private val workspaceDir: File by lazy {
-        File(filesDir, "workspace").apply { mkdirs() }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(12, 15, 20)
@@ -73,9 +65,6 @@ class MainActivity : Activity() {
                 pendingSaveName = safeDocumentName(name)
                 launchSaveAs()
             }
-        }
-        @JavascriptInterface fun terminal(command: String) {
-            runOnUiThread { runWorkspaceCommand(command) }
         }
     }
 
@@ -148,79 +137,6 @@ class MainActivity : Activity() {
         if (persistable != 0) {
             try { contentResolver.takePersistableUriPermission(uri, persistable) } catch (_: Exception) { }
         }
-    }
-
-    private fun runWorkspaceCommand(raw: String) {
-        val input = raw.trim()
-        if (input.isEmpty()) return
-        val command = input.substringBefore(' ')
-        val rest = input.substringAfter(' ', "").trim()
-        val output = try {
-            when (command) {
-                "help" -> "Workspace terminal commands:\nhelp, clear, pwd, whoami, date, ls\nmkdir <folder>, touch <file>, cat <file>, write <file> <text>\nFiles are restricted to MoonzyCode's private workspace."
-                "clear" -> "__CLEAR__"
-                "pwd" -> workspaceDir.canonicalPath
-                "whoami" -> "moonzy-user (Android app sandbox)"
-                "date" -> SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.getDefault()).format(Date())
-                "ls" -> {
-                    val entries = workspaceDir.listFiles()?.sortedBy { it.name }.orEmpty()
-                    if (entries.isEmpty()) "(workspace is empty)"
-                    else entries.joinToString("\n") { if (it.isDirectory) "\${it.name}/" else it.name }
-                }
-                "mkdir" -> {
-                    if (rest.isBlank()) "Usage: mkdir <folder>"
-                    else {
-                        val dir = workspaceTarget(rest)
-                        if (dir.exists()) "Already exists: $rest"
-                        else if (dir.mkdirs()) "Created directory: $rest" else "Could not create directory"
-                    }
-                }
-                "touch" -> {
-                    if (rest.isBlank()) "Usage: touch <file>"
-                    else {
-                        val file = workspaceTarget(rest)
-                        if (file.exists()) "Already exists: $rest"
-                        else if (file.parentFile?.mkdirs() != false && file.createNewFile()) "Created file: $rest"
-                        else "Could not create file"
-                    }
-                }
-                "cat" -> {
-                    if (rest.isBlank()) "Usage: cat <file>"
-                    else {
-                        val file = workspaceTarget(rest)
-                        if (!file.isFile) "File not found: $rest"
-                        else if (file.length() > 256_000) "File too large to print (limit 256 KB)"
-                        else file.readText(Charsets.UTF_8)
-                    }
-                }
-                "write" -> {
-                    val name = rest.substringBefore(' ')
-                    val value = rest.substringAfter(' ', "")
-                    if (name.isBlank() || value.isEmpty()) "Usage: write <file> <text>"
-                    else {
-                        val file = workspaceTarget(name)
-                        file.parentFile?.mkdirs()
-                        file.writeText(value, Charsets.UTF_8)
-                        "Wrote \${value.length} characters to $name"
-                    }
-                }
-                "echo" -> rest
-                else -> "Unknown command: $command. Type help."
-            }
-        } catch (e: Exception) {
-            "Error: \${e.message ?: e.javaClass.simpleName}"
-        }
-        val quoted = JSONObject.quote(output)
-        web.evaluateJavascript("window.appendTerminal($quoted)", null)
-    }
-
-    private fun workspaceTarget(raw: String): File {
-        val name = raw.trim().removeSurrounding("\"").removeSurrounding("'")
-        require(name.isNotBlank()) { "A file or folder name is required" }
-        val root = workspaceDir.canonicalFile
-        val target = File(root, name).canonicalFile
-        require(target.path.startsWith(root.path + File.separator)) { "Path must stay inside the MoonzyCode workspace" }
-        return target
     }
 
     @Deprecated("Deprecated Android document-picker callback retained for broad device compatibility")
