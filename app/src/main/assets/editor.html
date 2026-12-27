@@ -127,10 +127,14 @@ button{color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
+
+.iconBtn svg,.run svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.run{display:flex;align-items:center;gap:6px}
+.tool .ti{font-size:12px;opacity:.85;font-weight:700}
 </style></head>
 <body><div class="app">
-<header class="top glass"><button class="iconBtn" onclick="drawer(true)" aria-label="Open explorer">☰</button><div class="brandIcon">☾</div><div class="brand">MoonzyCode<small>ANDROID CODE EDITOR · v1.1.0</small></div><div class="grow"></div><button class="iconBtn" onclick="search(true)" title="Find">⌕</button><button class="iconBtn" onclick="save()" title="Save">⌑</button><button class="run" onclick="run()">▶ Run</button></header>
-<div class="toolbar glass"><button class="tool primary" onclick="newFile()">＋ New</button><button class="tool" onclick="openFile()">↗ Open</button><button class="tool" onclick="saveAs()">⇩ Export</button><button class="tool" onclick="format()">✧ Format</button><button class="tool" onclick="insertSnippet()">⌘ Snippets</button><button class="tool" onclick="previewHTML()">◫ Preview</button><button class="tool" onclick="terminal(true)">⌁ Console</button></div>
+<header class="top glass"><button class="iconBtn" onclick="drawer(true)" aria-label="Open explorer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="brandIcon">M</div><div class="brand">MoonzyCode<small>ANDROID CODE EDITOR · v1.1.0</small></div><div class="grow"></div><button class="iconBtn" onclick="search(true)" title="Find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></button><button class="iconBtn" onclick="save()" title="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></button><button class="run" onclick="run()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg> Run</button></header>
+<div class="toolbar glass"><button class="tool primary" onclick="newFile()"><span class="ti">＋</span>New</button><button class="tool" onclick="openFile()"><span class="ti">↗</span>Open</button><button class="tool" onclick="saveAs()"><span class="ti">⇩</span>Export</button><button class="tool" onclick="format()"><span class="ti">⌘</span>Format</button><button class="tool" onclick="insertSnippet()"><span class="ti">{ }</span>Snippets</button><button class="tool" onclick="previewHTML()"><span class="ti">▣</span>Preview</button><button class="tool" onclick="terminal(true)"><span class="ti">›_</span>Console</button></div>
 <main class="workspace"><div class="projectBar glass"><span class="dot"></span><strong>MY WORKSPACE</strong><span>›</span><span id="crumb">index.js</span><span class="grow"></span><span id="saveState">All changes saved</span></div>
 <div class="tabs glass" id="tabs"></div>
 <div class="findbar glass" id="findbar"><input id="find" placeholder="Find in file"><input id="replace" placeholder="Replace"><button class="iconBtn" onclick="findNext()">↵</button><button class="iconBtn" onclick="replaceOne()">↻</button><button class="iconBtn" onclick="search(false)">×</button></div>
@@ -204,7 +208,28 @@ function comment(){let a=src.selectionStart,b=src.selectionEnd,start=src.value.l
 function insertSnippet(){let snippets={'js':'const fn = (value) => {\n    console.log(value);\n};','html':'<section>\n    <h1>Hello world</h1>\n</section>','css':'@media (max-width: 600px) {\n    \n}','py':'def main():\n    print("Hello world")\n\nif __name__ == "__main__":\n    main()','kt':'fun main() {\n    println("Hello world")\n}'};let s=snippets[ext(active)]||'// TODO: implement';src.setRangeText(s,src.selectionStart,src.selectionEnd,'end');changed();src.focus();toast('Snippet inserted')}
 function termLine(s){let d=document.createElement('div');d.textContent=s;$('output').append(d);$('output').scrollTop=$('output').scrollHeight}
 function command(){let v=$('command').value.trim();if(!v)return;termLine('› '+v);$('command').value='';if(v==='help')termLine('Commands: help, clear, pwd, whoami, date, ls, echo <text>');else if(v==='clear')$('output').replaceChildren();else if(v==='pwd')termLine('/MoonzyCode');else if(v==='whoami')termLine('moonzy-user');else if(v==='date')termLine(new Date().toString());else if(v==='ls')termLine(Object.keys(db).join('   '));else if(v.startsWith('echo '))termLine(v.slice(5));else termLine('Command unavailable in safe console. Type help.')}
-function run(){if(ext(active)!=='js'&&ext(active)!=='mjs'){terminal(true);termLine('JavaScript runner only. Use Preview for HTML files.');return}terminal(true);termLine('▶ Running '+active);let out=[];try{new Function('console','alert',src.value)({log:(...a)=>out.push(a.join(' ')),warn:(...a)=>out.push('⚠ '+a.join(' ')),error:(...a)=>out.push('✕ '+a.join(' '))},x=>out.push(String(x)));out.forEach(termLine);if(!out.length)termLine('✓ Finished without output')}catch(e){termLine(e.name+': '+e.message)}}
+let runnerTimer=null;
+function run(){
+ if(!['js','mjs','cjs'].includes(ext(active))){terminal(true);termLine('JavaScript runner only. Use Preview for HTML files.');return}
+ terminal(true);termLine('▶ Running '+active);
+ const old=document.getElementById('runnerFrame');if(old)old.remove();
+ const frame=document.createElement('iframe');
+ frame.id='runnerFrame';frame.hidden=true;frame.setAttribute('sandbox','allow-scripts');
+ frame.srcdoc='<!doctype html><meta charset="utf-8"><script>'+
+ 'const send=(...a)=>parent.postMessage({source:"moonzy-runner",type:"log",text:a.map(x=>{try{return typeof x==="string"?x:JSON.stringify(x)}catch(_){return String(x)}}).join(" ")},"*");'+
+ 'const safeConsole={log:(...a)=>send(...a),info:(...a)=>send(...a),warn:(...a)=>send("⚠",...a),error:(...a)=>send("✕",...a)};'+
+ 'addEventListener("message",e=>{if(e.data?.source!=="moonzy-code-run")return;try{new Function("console","alert",e.data.code)(safeConsole,x=>send(String(x)));parent.postMessage({source:"moonzy-runner",type:"done"},"*")}catch(err){send(err.name+": "+err.message);parent.postMessage({source:"moonzy-runner",type:"done"},"*")}});'+
+ '<\/script>';
+ document.body.append(frame);
+ const onMessage=e=>{
+  if(e.source!==frame.contentWindow||e.data?.source!=="moonzy-runner")return;
+  if(e.data.type==="log")termLine(e.data.text);
+  if(e.data.type==="done"){clearTimeout(runnerTimer);window.removeEventListener("message",onMessage);frame.remove();termLine("✓ Finished")}
+ };
+ window.addEventListener("message",onMessage);
+ runnerTimer=setTimeout(()=>{window.removeEventListener("message",onMessage);frame.remove();termLine("Runner stopped after 4 seconds.")},4000);
+ frame.onload=()=>frame.contentWindow.postMessage({source:"moonzy-code-run",code:src.value},"*");
+}
 function previewHTML(){if(ext(active)!=='html')return toast('Open an .html file to preview');$('previewFrame').srcdoc=src.value;$('preview').classList.add('show');previewing=true;$('status').textContent='HTML Preview'}
 function hidePreview(){if(previewing){$('preview').classList.remove('show');previewing=false;$('status').textContent='Ready'}}
 function applySettings(){let t=$('theme').value,root=document.documentElement;if(t==='light'){root.style.setProperty('--bg','#e8ebf7');root.style.setProperty('--glass','rgba(255,255,255,.66)');root.style.setProperty('--glass2','rgba(255,255,255,.8)');root.style.setProperty('--line','rgba(50,60,100,.16)');root.style.setProperty('--text','#1c2340');root.style.setProperty('--muted','#64708f');root.style.setProperty('--editor','#f6f7fc');root.style.setProperty('--code','#26304d');document.querySelectorAll('.tab.active').forEach(x=>x.style.color='#202744')}else{root.style.setProperty('--bg',t==='violet'?'#100b20':'#090b16');root.style.setProperty('--glass',t==='violet'?'rgba(44,27,65,.62)':'rgba(27,31,54,.58)');root.style.setProperty('--line','rgba(210,220,255,.13)');root.style.setProperty('--text','#f3f4ff');root.style.setProperty('--muted','#9ba4c2');root.style.setProperty('--editor','#0b0e1b');root.style.setProperty('--code','#e5e8ff')}document.documentElement.style.setProperty('--font',$('fontSize').value+'px');$('editorShell').classList.toggle('wrap',$('wordWrap').checked);try{localStorage.setItem('moonzy.settings',JSON.stringify({theme:t,fontSize:$('fontSize').value,wordWrap:$('wordWrap').checked,autoSave:$('autoSave').checked}))}catch(e){}}
@@ -228,6 +253,6 @@ src.addEventListener('blur',()=>setTimeout(()=>{
 },120));
 src.addEventListener('input',changed);src.addEventListener('scroll',()=>{$('hl').scrollTop=src.scrollTop;$('hl').scrollLeft=src.scrollLeft;$('gutter').scrollTop=src.scrollTop});src.addEventListener('click',paint);src.addEventListener('keyup',paint);src.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();src.setRangeText('    ',src.selectionStart,src.selectionEnd,'end');changed()}else if(e.key==='Enter'){let p=src.selectionStart,l=src.value.slice(0,p).split('\n').pop(),i=(l.match(/^\s*/)||[''])[0];if(/[\[{:]\s*$/.test(l))i+='    ';e.preventDefault();src.setRangeText('\n'+i,p,src.selectionEnd,'end');changed()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search(true)}else if(e.key==='Escape')hidePreview()});
 $('command').addEventListener('keydown',e=>{if(e.key==='Enter')command()});$('mvalue').addEventListener('keydown',e=>{if(e.key==='Enter')confirmModal()});
-window.setCode=s=>{db[active].text=s;db[active].dirty=false;src.value=s;paint();render();persist()};window.setFileName=n=>{if(!db[n])db[n]={text:src.value,dirty:false};if(!tabs.includes(n))tabs.push(n);switchTo(n)};window.appendTerminal=s=>{if(s==='__CLEAR__')$('output').replaceChildren();else termLine(s)};
+window.setCode=s=>{db[active].text=s;db[active].dirty=false;src.value=s;paint();render();persist()};window.setFileName=n=>{db[n]={text:src.value,dirty:false};if(!tabs.includes(n))tabs.push(n);switchTo(n)};window.appendTerminal=s=>{if(s==='__CLEAR__')$('output').replaceChildren();else termLine(s)};
 loadWorkspace();loadSettings();src.value=db[active].text;paint();render();persist();
 </script></body></html>
