@@ -2,13 +2,20 @@
 
 All notable changes to MoonzyCode are documented here.
 
-## Unreleased — VS Code-inspired editor cleanup
+## Unreleased — Embedded Ace editor upgrade
 
 ### Fixed
 - Replaced browser-native confirmation prompts with in-app dialogs so destructive file actions work inside Android WebView.
 - Added a visible Close Preview control and global Escape handling for overlays, dialogs, and preview.
 - Android Save now reports success or cancellation back to the editor instead of marking a document saved before the storage operation finishes.
 - Closing a dirty tab and deleting a workspace file now use an explicit in-app confirmation dialog.
+
+### Added
+- Replaced the textarea-based editing surface with the locally bundled Ace editor engine.
+- Added language-aware syntax highlighting, line numbers, bracket matching, code folding, autocomplete, and Go to Line.
+- Added bundled language modes for TypeScript and Kotlin alongside the existing language set.
+- Added HTML/XML/SVG and CSS formatting alongside JSON formatting.
+- Bundled the Ace runtime and language assets locally so the editor works offline.
 
 ### Improved
 - Reworked the interface around a restrained VS Code-like dark palette, compact tabs, a flat activity/navigation surface, and less rounded controls.
@@ -31,7 +38,7 @@ All notable changes to MoonzyCode are documented here.
 ### Clarified
 - The workspace console is not a general-purpose Android/Linux shell.
 - The JavaScript runner is not Node.js and does not support npm packages.
-- The editor is a lightweight textarea/highlighter, not Monaco or CodeMirror.
+- The editor uses Ace rather than Monaco or CodeMirror; language-server intelligence is not included.
 
 ## v0.1.17 — 2026-12-26
 
