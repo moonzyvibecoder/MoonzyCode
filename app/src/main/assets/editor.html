@@ -207,7 +207,24 @@ function findNext(){let q=$('find').value;if(!q)return;let i=src.value.indexOf(q
 function replaceOne(){let q=$('find').value,r=$('replace').value;if(!q)return;if(src.value.slice(src.selectionStart,src.selectionEnd)===q){src.setRangeText(r,src.selectionStart,src.selectionEnd,'end');changed()}else findNext()}
 function replaceAll(){const q=$('find').value,r=$('replace').value;if(!q)return toast('Enter text to find');const count=src.value.split(q).length-1;if(!count)return toast('No matches');src.value=src.value.split(q).join(r);changed();toast('Replaced '+count+' occurrence(s)')}
 function format(){if(ext(active)!=='json')return toast('JSON formatter only supports .json files');try{src.value=JSON.stringify(JSON.parse(src.value),null,4);changed();toast('JSON formatted')}catch(e){toast('Invalid JSON: '+e.message)}}
-function comment(){let a=src.selectionStart,b=src.selectionEnd,start=src.value.lastIndexOf('\n',a-1)+1,end=src.value.indexOf('\n',b);if(end<0)end=src.value.length;let p=['py','sh'].includes(ext(active))?'# ':'// ',rows=src.value.slice(start,end).split('\n'),remove=rows.every(x=>!x.trim()||x.trimStart().startsWith(p.trim()));src.setRangeText(rows.map(x=>x.trim()?(remove?x.replace(p,''):p+x):x).join('\n'),start,end,'select');changed()}
+function comment(){
+ const e=ext(active);
+ const hash=['py','sh','bash','yml','yaml','rb'].includes(e);
+ const slash=['js','jsx','mjs','cjs','ts','tsx','java','kt','kts','go','rs','c','h','cpp','cs','swift','dart','php'].includes(e);
+ if(!hash&&!slash)return toast('Comment toggle is not supported for this file type');
+ const prefix=hash?'# ':'// ';
+ const a=src.selectionStart,b=src.selectionEnd;
+ const start=src.value.lastIndexOf('\n',a-1)+1;
+ let end=src.value.indexOf('\n',b);if(end<0)end=src.value.length;
+ const rows=src.value.slice(start,end).split('\n');
+ const remove=rows.every(line=>!line.trim()||line.slice((line.match(/^\s*/)||[''])[0].length).startsWith(prefix.trim()));
+ const result=rows.map(line=>{
+  if(!line.trim())return line;
+  const indent=(line.match(/^\s*/)||[''])[0],body=line.slice(indent.length);
+  return indent+(remove?body.replace(prefix,''):prefix+body);
+ }).join('\n');
+ src.setRangeText(result,start,end,'select');changed();
+}
 function snippets(show){$('snippets').classList.toggle('show',show)}
 function insertSnippet(){
  const catalog={
