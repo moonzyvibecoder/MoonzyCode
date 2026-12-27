@@ -150,7 +150,10 @@ class MainActivity : Activity() {
             setBackgroundColor(panel)
             setPadding(dp(4), 0, dp(4), 0)
         }
-        main.addView(tabsBar, lp(-1, 40))
+        main.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(tabsBar, LinearLayout.LayoutParams(-2, -1))
+        }, lp(-1, 40))
 
         editorArea = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -270,6 +273,7 @@ class MainActivity : Activity() {
             if (event.action == android.view.MotionEvent.ACTION_UP) editor.post { updateStatus() }
             false
         }
+        editor.setOnScrollChangeListener { _, _, scrollY, _, _ -> lineNumbers.scrollTo(0, scrollY) }
         explorerPanel = LinearLayout(this)
     }
 
@@ -388,9 +392,11 @@ class MainActivity : Activity() {
 
     private fun languageName(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
         "lua", "luau" -> "Lua/Luau"; "rs" -> "Rust"; "js", "mjs" -> "JavaScript"
-        "ts" -> "TypeScript"; "py" -> "Python"; "kt" -> "Kotlin"; "java" -> "Java"
+        "ts", "tsx", "jsx" -> "TypeScript"; "py" -> "Python"; "kt", "kts" -> "Kotlin"; "java" -> "Java"
+        "c" -> "C"; "h" -> "C Header"; "cpp", "cc", "cxx", "hpp" -> "C++"; "cs" -> "C#"
+        "go" -> "Go"; "php" -> "PHP"; "sql" -> "SQL"; "dart" -> "Dart"; "swift" -> "Swift"
         "html", "htm" -> "HTML"; "css" -> "CSS"; "json" -> "JSON"; "xml" -> "XML"
-        "md" -> "Markdown"; "sh" -> "Shell"; else -> "Plain Text"
+        "yaml", "yml" -> "YAML"; "toml" -> "TOML"; "md" -> "Markdown"; "sh" -> "Shell"; else -> "Plain Text"
     }
 
     private fun highlightSyntax() {
@@ -936,7 +942,7 @@ class MainActivity : Activity() {
     }
 
     private fun showCommandPalette() {
-        val commands = listOf("New File", "Open File", "Save", "Save As", "Find", "Format", "Snippet", "Undo", "Redo", "Terminal", "HTML Preview", "GitHub", "Settings")
+        val commands = listOf("New File", "Open File", "Save", "Save As", "Find", "Search Workspace", "Format", "Snippet", "Undo", "Redo", "Terminal", "HTML Preview", "GitHub", "Settings")
         val input = EditText(this).apply { hint = "Type a command..."; setTextColor(fg) }
         val list = ListView(this)
         val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, commands)
@@ -953,7 +959,7 @@ class MainActivity : Activity() {
             dialog.dismiss()
             when (command) {
                 "New File" -> newFile(); "Open File" -> launchOpen(); "Save" -> saveFile(); "Save As" -> launchSaveAs()
-                "Find" -> showFind(); "Format" -> formatCode(); "Snippet" -> insertSnippet()
+                "Find" -> showFind(); "Search Workspace" -> showWorkspaceSearch(); "Format" -> formatCode(); "Snippet" -> insertSnippet()
                 "Undo" -> undo(); "Redo" -> redo(); "Terminal" -> toggleTerminal(); "HTML Preview" -> previewHtml()
                 "GitHub" -> showGitHub(); "Settings" -> showSettings()
             }
