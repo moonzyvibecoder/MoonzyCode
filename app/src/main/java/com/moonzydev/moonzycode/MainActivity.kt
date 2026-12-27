@@ -13,10 +13,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import org.json.JSONObject
-import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -25,12 +21,11 @@ class MainActivity : Activity() {
     private var pendingSaveName = "untitled.txt"
     private val openRequest = 100
     private val saveRequest = 101
-    private val workspaceDir: File by lazy {
-        File(filesDir, "workspace").apply { mkdirs() }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        restoreDocumentUris()
+
         window.statusBarColor = android.graphics.Color.rgb(12, 15, 20)
         window.navigationBarColor = android.graphics.Color.rgb(18, 23, 32)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -63,19 +58,23 @@ class MainActivity : Activity() {
     }
 
     private inner class EditorBridge {
-        @JavascriptInterface fun openFile() { runOnUiThread { launchOpen() } }
-        @JavascriptInterface fun save(content: String, name: String) {
+        @JavascriptInterface
+        fun openFile() {
+            runOnUiThread { launchOpen() }
+        }
+
+        @JavascriptInterface
+        fun save(content: String, name: String) {
             runOnUiThread { saveContent(content, name) }
         }
-        @JavascriptInterface fun saveAs(content: String, name: String) {
+
+        @JavascriptInterface
+        fun saveAs(content: String, name: String) {
             runOnUiThread {
                 pendingSave = content
                 pendingSaveName = safeDocumentName(name)
                 launchSaveAs()
             }
-        }
-        @JavascriptInterface fun terminal(command: String) {
-            runOnUiThread { runWorkspaceCommand(command) }
         }
     }
 
@@ -88,8 +87,11 @@ class MainActivity : Activity() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+            )
         }
         startActivityForResult(intent, openRequest)
     }
@@ -97,12 +99,10 @@ class MainActivity : Activity() {
     private fun saveContent(content: String, rawName: String) {
         val name = safeDocumentName(rawName)
         val uri = fileUris[name]
-        if (uri == null) {
+        if (uri == null || !writeToUri(uri, content)) {
             pendingSave = content
             pendingSaveName = name
             launchSaveAs()
-        } else {
-            writeToUri(uri, content)
         }
     }
 
@@ -116,14 +116,36 @@ class MainActivity : Activity() {
         startActivityForResult(intent, saveRequest)
     }
 
-    private fun writeToUri(uri: Uri, content: String) {
-        try {
+    private fun writeToUri(uri: Uri, content: String): Boolean {
+        return try {
             val stream = contentResolver.openOutputStream(uri, "wt")
                 ?: throw IllegalStateException("Storage provider did not open the file")
             stream.bufferedWriter(Charsets.UTF_8).use { it.write(content) }
             toast("Saved to device")
+            true
         } catch (e: Exception) {
-            toast("Save failed: ${e.message ?: "storage error"}")
+            val detail = e.message ?: "storage error"
+            toast("Save failed: $detail")
+            false
+        }
+    }
+
+    private fun rememberDocumentUri(name: String, uri: Uri) {
+        fileUris[name] = uri
+        getSharedPreferences("document_uris", MODE_PRIVATE)
+            .edit()
+            .putString(name, uri.toString())
+            .apply()
+    }
+
+    private fun restoreDocumentUris() {
+        getSharedPreferences("document_uris", MODE_PRIVATE).all.forEach { (name, value) ->
+            if (value is String) {
+                try {
+                    fileUris[name] = Uri.parse(value)
+                } catch (_: Exception) {
+                }
+            }
         }
     }
 
@@ -133,7 +155,9 @@ class MainActivity : Activity() {
             cursor = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             if (cursor != null && cursor.moveToFirst()) {
                 val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (index >= 0) return safeDocumentName(cursor.getString(index) ?: "opened-file.txt")
+                if (index >= 0) {
+                    return safeDocumentName(cursor.getString(index) ?: "opened-file.txt")
+                }
             }
         } catch (_: Exception) {
         } finally {
@@ -146,113 +170,54 @@ class MainActivity : Activity() {
         val persistable = flags and
             (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         if (persistable != 0) {
-            try { contentResolver.takePersistableUriPermission(uri, persistable) } catch (_: Exception) { }
-        }
-    }
-
-    private fun runWorkspaceCommand(raw: String) {
-        val input = raw.trim()
-        if (input.isEmpty()) return
-        val command = input.substringBefore(' ')
-        val rest = input.substringAfter(' ', "").trim()
-        val output = try {
-            when (command) {
-                "help" -> "Workspace terminal commands:\nhelp, clear, pwd, whoami, date, ls\nmkdir <folder>, touch <file>, cat <file>, write <file> <text>\nFiles are restricted to MoonzyCode's private workspace."
-                "clear" -> "__CLEAR__"
-                "pwd" -> workspaceDir.canonicalPath
-                "whoami" -> "moonzy-user (Android app sandbox)"
-                "date" -> SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.getDefault()).format(Date())
-                "ls" -> {
-                    val entries = workspaceDir.listFiles()?.sortedBy { it.name }.orEmpty()
-                    if (entries.isEmpty()) "(workspace is empty)"
-                    else entries.joinToString("\n") { if (it.isDirectory) "${it.name}/" else it.name }
-                }
-                "mkdir" -> {
-                    if (rest.isBlank()) "Usage: mkdir <folder>"
-                    else {
-                        val dir = workspaceTarget(rest)
-                        if (dir.exists()) "Already exists: $rest"
-                        else if (dir.mkdirs()) "Created directory: $rest" else "Could not create directory"
-                    }
-                }
-                "touch" -> {
-                    if (rest.isBlank()) "Usage: touch <file>"
-                    else {
-                        val file = workspaceTarget(rest)
-                        if (file.exists()) "Already exists: $rest"
-                        else if (file.parentFile?.mkdirs() != false && file.createNewFile()) "Created file: $rest"
-                        else "Could not create file"
-                    }
-                }
-                "cat" -> {
-                    if (rest.isBlank()) "Usage: cat <file>"
-                    else {
-                        val file = workspaceTarget(rest)
-                        if (!file.isFile) "File not found: $rest"
-                        else if (file.length() > 256_000) "File too large to print (limit 256 KB)"
-                        else file.readText(Charsets.UTF_8)
-                    }
-                }
-                "write" -> {
-                    val name = rest.substringBefore(' ')
-                    val value = rest.substringAfter(' ', "")
-                    if (name.isBlank() || value.isEmpty()) "Usage: write <file> <text>"
-                    else {
-                        val file = workspaceTarget(name)
-                        file.parentFile?.mkdirs()
-                        file.writeText(value, Charsets.UTF_8)
-                        "Wrote ${value.length} characters to $name"
-                    }
-                }
-                "echo" -> rest
-                else -> "Unknown command: $command. Type help."
+            try {
+                contentResolver.takePersistableUriPermission(uri, persistable)
+            } catch (_: Exception) {
             }
-        } catch (e: Exception) {
-            "Error: ${e.message ?: e.javaClass.simpleName}"
         }
-        val quoted = JSONObject.quote(output)
-        web.evaluateJavascript("window.appendTerminal($quoted)", null)
-    }
-
-    private fun workspaceTarget(raw: String): File {
-        val name = raw.trim().removeSurrounding("\"").removeSurrounding("'")
-        require(name.isNotBlank()) { "A file or folder name is required" }
-        val root = workspaceDir.canonicalFile
-        val target = File(root, name).canonicalFile
-        require(target.path.startsWith(root.path + File.separator)) { "Path must stay inside the MoonzyCode workspace" }
-        return target
     }
 
     @Deprecated("Deprecated Android document-picker callback retained for broad device compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK || data?.data == null) return
+
         val uri = data.data!!
         takeUriPermission(uri, data.flags)
 
         if (requestCode == openRequest) {
             val name = displayName(uri)
             try {
-                val content = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                val content = contentResolver.openInputStream(uri)
+                    ?.bufferedReader(Charsets.UTF_8)
+                    ?.use { it.readText() }
                     ?: throw IllegalStateException("Could not read the selected file")
-                fileUris[name] = uri
-                val quoted = JSONObject.quote(content)
+
+                rememberDocumentUri(name, uri)
+                val quotedContent = JSONObject.quote(content)
                 val quotedName = JSONObject.quote(name)
-                web.evaluateJavascript("window.setCode($quoted);window.setFileName($quotedName)", null)
+                web.evaluateJavascript(
+                    "window.setCode($quotedContent);window.setFileName($quotedName)",
+                    null
+                )
                 toast("Opened $name")
             } catch (e: Exception) {
-                toast("Open failed: ${e.message ?: "read error"}")
+                val detail = e.message ?: "read error"
+                toast("Open failed: $detail")
             }
         } else if (requestCode == saveRequest) {
             val name = pendingSaveName
-            fileUris[name] = uri
-            writeToUri(uri, pendingSave)
+            if (writeToUri(uri, pendingSave)) {
+                rememberDocumentUri(name, uri)
+            }
             pendingSave = ""
             pendingSaveName = "untitled.txt"
         }
     }
 
-    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    private fun toast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
 
     override fun onDestroy() {
         web.destroy()
