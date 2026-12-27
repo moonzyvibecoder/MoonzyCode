@@ -34,8 +34,8 @@ The workspace is stored in WebView local storage. Use Open or Export to exchange
 1. Open the repository in Android Studio.
 2. Install Android SDK Platform 35 and use JDK 17.
 3. Run gradle :app:buildMoonzyCodeApk to create MoonzyCode.apk (or use Build > Build APK(s) for the default app-debug.apk).
-4. The custom Gradle task creates app/build/outputs/apk/debug/MoonzyCode.apk; the default Android Studio Build APK action still names its output app-debug.apk.
-5. The GitHub Actions workflow copies the output to MoonzyCode.apk and uploads that named artifact. GitHub Release assets also use MoonzyCode.apk.
+4. The custom Gradle task creates app/build/outputs/moonzycode/MoonzyCode.apk.
+5. The GitHub Actions workflow uploads that named artifact. GitHub Release assets also use MoonzyCode.apk.
 
 This is a debug build for testing, not a signed Play Store production release. The app currently targets ARM64 (arm64-v8a) devices.
 
