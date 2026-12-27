@@ -52,12 +52,12 @@ class MainActivity : Activity() {
     private var fontSize = 14f
     private var autoSave = true
     private var darkTheme = true
-    private val bg = Color.rgb(9, 13, 22)
-    private val panel = Color.rgb(17, 24, 39)
-    private val border = Color.rgb(48, 61, 80)
-    private val fg = Color.rgb(226, 232, 240)
-    private val muted = Color.rgb(148, 163, 184)
-    private val accent = Color.rgb(147, 125, 230)
+    private val bg = Color.rgb(30, 30, 30)
+    private val panel = Color.rgb(37, 37, 38)
+    private val border = Color.rgb(55, 55, 56)
+    private val fg = Color.rgb(212, 212, 212)
+    private val muted = Color.rgb(145, 145, 145)
+    private val accent = Color.rgb(0, 122, 204)
     private val openRequest = 100
     private val saveRequest = 101
     private var pendingSave = ""
@@ -77,69 +77,83 @@ class MainActivity : Activity() {
     }
 
     private fun buildInterface() {
+        // VS Code-inspired mobile layout: flat surfaces, compact controls, editor-first.
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(dp(10), dp(8), dp(10), dp(6))
         }
+
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), dp(7), dp(8), dp(7))
-            background = rounded(panel, 16)
+            setPadding(dp(12), 0, dp(8), 0)
+            setBackgroundColor(panel)
         }
-        val menu = button("☰", false) { showExplorer() }
-        header.addView(menu, lp(42, 42))
         val brand = TextView(this).apply {
-            text = "MoonzyCode\nCODE STUDIO"
-            setTextColor(fg); textSize = 15f; typeface = Typeface.DEFAULT_BOLD
-            setPadding(dp(9), 0, 0, 0)
+            text = "MoonzyCode"
+            setTextColor(fg)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
-        header.addView(brand, LinearLayout.LayoutParams(0, dp(46), 1f))
-        header.addView(button("GitHub", false) { showGitHub() }, lp(-2, 40))
-        header.addView(button("▶", true) { runCode() }, lp(48, 40))
-        root.addView(header, lp(-1, 56))
+        header.addView(brand, LinearLayout.LayoutParams(0, dp(48), 1f))
+        header.addView(topAction("＋") { newFile() }, lp(42, 42))
+        header.addView(topAction("▣") { launchOpen() }, lp(42, 42))
+        header.addView(topAction("↥") { saveFile() }, lp(42, 42))
+        header.addView(topAction("▶") { runCode() }, lp(42, 42))
+        header.addView(topAction("⋯") { showCommandMenu() }, lp(42, 42))
+        root.addView(header, lp(-1, 48))
 
-        toolbar = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            setBackground(rounded(panel, 14))
-            setPadding(dp(4), dp(3), dp(4), dp(3))
+        val workspace = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(bg)
         }
-        val tools = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        listOf(
-            "＋ New" to { newFile() }, "Open" to { launchOpen() }, "Save" to { saveFile() },
-            "Export" to { launchSaveAs() }, "Format" to { formatCode() }, "Find" to { showFind() },
-            "Snippet" to { insertSnippet() }, "Preview" to { previewHtml() },
-            "Console" to { toggleTerminal() }, "Settings" to { showSettings() }
-        ).forEach { (label, action) -> tools.addView(button(label, false, action), LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(4) }) }
-        toolbar.addView(tools)
-        root.addView(toolbar, lp(-1, 48).apply { topMargin = dp(7) })
+        val activityRail = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(panel)
+            setPadding(0, dp(6), 0, 0)
+        }
+        activityRail.addView(railAction("▤", "Explorer") { showExplorer() }, lp(42, 48))
+        activityRail.addView(railAction("⌕", "Find") { showFind() }, lp(42, 48))
+        activityRail.addView(railAction("⑂", "GitHub") { showGitHub() }, lp(42, 48))
+        val railSpacer = View(this)
+        activityRail.addView(railSpacer, LinearLayout.LayoutParams(1, 0, 1f))
+        activityRail.addView(railAction("⚙", "Settings") { showSettings() }, lp(42, 48))
+        workspace.addView(activityRail, lp(42, -1))
 
-        val project = TextView(this).apply {
-            text = "●  MY WORKSPACE     ›     $activeFile"
-            setTextColor(muted); textSize = 11f; setPadding(dp(10), dp(10), dp(10), dp(7))
+        val main = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(bg)
         }
-        root.addView(project, lp(-1, 34))
+        val breadcrumb = TextView(this).apply {
+            text = "WORKSPACE   /   $activeFile"
+            setTextColor(muted)
+            textSize = 11f
+            setPadding(dp(12), dp(8), dp(8), dp(8))
+            setBackgroundColor(bg)
+        }
+        main.addView(breadcrumb, lp(-1, 32))
 
         tabsBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            background = rounded(panel, 12)
-            setPadding(dp(3), dp(3), dp(3), dp(3))
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(panel)
+            setPadding(dp(4), 0, dp(4), 0)
         }
-        root.addView(tabsBar, lp(-1, 42).apply { bottomMargin = dp(6) })
+        main.addView(tabsBar, lp(-1, 40))
 
         editorArea = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            background = rounded(Color.rgb(11, 17, 29), 14)
-            setPadding(dp(3), dp(5), dp(3), dp(5))
+            setBackgroundColor(bg)
         }
         lineNumbers = TextView(this).apply {
             text = "1"
-            setTextColor(Color.rgb(91, 105, 130))
+            setTextColor(Color.rgb(105, 113, 125))
             textSize = fontSize - 2
             typeface = Typeface.MONOSPACE
             gravity = Gravity.TOP or Gravity.END
-            setPadding(dp(5), dp(7), dp(9), dp(8))
+            setPadding(dp(7), dp(10), dp(10), dp(8))
+            setBackgroundColor(bg)
         }
         editorArea.addView(lineNumbers, lp(42, -1))
         editor = EditText(this).apply {
@@ -149,7 +163,7 @@ class MainActivity : Activity() {
             textSize = fontSize
             typeface = Typeface.MONOSPACE
             gravity = Gravity.TOP or Gravity.START
-            setPadding(dp(8), dp(7), dp(8), dp(12))
+            setPadding(dp(5), dp(10), dp(10), dp(12))
             setBackgroundColor(Color.TRANSPARENT)
             setSingleLine(false)
             isVerticalScrollBarEnabled = true
@@ -157,45 +171,59 @@ class MainActivity : Activity() {
             setHorizontallyScrolling(!wordWrap)
         }
         editorArea.addView(editor, LinearLayout.LayoutParams(0, -1, 1f))
-        root.addView(editorArea, LinearLayout.LayoutParams(-1, 0, 1f))
+        main.addView(editorArea, LinearLayout.LayoutParams(-1, 0, 1f))
+        workspace.addView(main, LinearLayout.LayoutParams(0, -1, 1f))
+        root.addView(workspace, LinearLayout.LayoutParams(-1, 0, 1f))
 
         output = TextView(this).apply {
-            text = "MoonzyCode console ready. Type help."
-            setTextColor(fg); textSize = 12f; typeface = Typeface.MONOSPACE
+            text = "Terminal ready. Type help."
+            setTextColor(fg)
+            textSize = 12f
+            typeface = Typeface.MONOSPACE
             setPadding(dp(10), dp(8), dp(10), dp(8))
-            setBackground(rounded(Color.rgb(5, 10, 18), 10))
+            setBackgroundColor(Color.rgb(24, 26, 31))
         }
         commandInput = EditText(this).apply {
-            hint = "help, ls, date, echo..."
-            setTextColor(fg); setHintTextColor(muted); textSize = 13f
-            setSingleLine(true); setPadding(dp(10), 0, dp(8), 0)
-            setBackground(rounded(panel, 10))
+            hint = "Enter command..."
+            setTextColor(fg)
+            setHintTextColor(muted)
+            textSize = 13f
+            setSingleLine(true)
+            setPadding(dp(10), 0, dp(8), 0)
+            setBackgroundColor(panel)
             setOnEditorActionListener { _, _, _ -> executeCommand(); true }
         }
         val consoleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(commandInput, LinearLayout.LayoutParams(0, dp(42), 1f))
-            addView(button("Run", true) { executeCommand() }, lp(-2, 42).apply { leftMargin = dp(6) })
+            setPadding(dp(8), dp(4), dp(8), dp(6))
+            setBackgroundColor(Color.rgb(24, 26, 31))
+            addView(commandInput, LinearLayout.LayoutParams(0, dp(38), 1f))
+            addView(topAction("Run") { executeCommand() }, lp(54, 38))
         }
         val consoleLabel = TextView(this).apply {
-            text = "⌁ CONSOLE"; setTextColor(muted); textSize = 11f
-            setPadding(dp(4), dp(7), dp(4), dp(4))
+            text = "TERMINAL"
+            setTextColor(muted)
+            textSize = 10f
+            setPadding(dp(10), dp(8), dp(10), dp(5))
+            setBackgroundColor(Color.rgb(24, 26, 31))
         }
         val consoleContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            addView(consoleLabel, lp(-1, 25))
-            addView(output, lp(-1, 112))
-            addView(consoleRow, lp(-1, 44).apply { topMargin = dp(5) })
+            addView(consoleLabel, lp(-1, 26))
+            addView(output, lp(-1, 100))
+            addView(consoleRow, lp(-1, 48))
         }
-        root.addView(consoleContainer, lp(-1, -2).apply { topMargin = dp(6) })
+        root.addView(consoleContainer, lp(-1, -2))
+
         status = TextView(this).apply {
-            text = "Ready     Lua     UTF-8                                      Ln 1, Col 1"
-            setTextColor(fg); textSize = 10f
-            setPadding(dp(10), dp(7), dp(10), dp(7))
-            setBackground(rounded(panel, 9))
+            text = "Ready     Lua     UTF-8                         Ln 1, Col 1"
+            setTextColor(Color.WHITE)
+            textSize = 10f
+            setPadding(dp(9), dp(5), dp(9), dp(5))
+            setBackgroundColor(Color.rgb(0, 105, 135))
         }
-        root.addView(status, lp(-1, 29).apply { topMargin = dp(6) })
+        root.addView(status, lp(-1, 24))
         setContentView(root)
 
         editor.addTextChangedListener(object : TextWatcher {
@@ -211,6 +239,51 @@ class MainActivity : Activity() {
         explorerPanel = LinearLayout(this)
     }
 
+    private fun showCommandMenu() {
+        val menu = android.widget.PopupMenu(this, root.getChildAt(0))
+        val actions = listOf(
+            "New File" to { newFile() },
+            "Open File" to { launchOpen() },
+            "Save" to { saveFile() },
+            "Save As / Export" to { launchSaveAs() },
+            "Format Document" to { formatCode() },
+            "Find / Replace" to { showFind() },
+            "Insert Snippet" to { insertSnippet() },
+            "HTML Preview" to { previewHtml() },
+            "Toggle Terminal" to { toggleTerminal() },
+            "GitHub" to { showGitHub() },
+            "Settings" to { showSettings() }
+        )
+        actions.forEachIndexed { index, item -> menu.menu.add(0, index, index, item.first) }
+        menu.setOnMenuItemClickListener { item ->
+            actions.getOrNull(item.itemId)?.second?.invoke()
+            true
+        }
+        menu.show()
+    }
+
+    private fun topAction(label: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            text = label
+            gravity = Gravity.CENTER
+            textSize = 16f
+            setTextColor(fg)
+            setPadding(dp(4), 0, dp(4), 0)
+            setBackgroundColor(Color.TRANSPARENT)
+            setOnClickListener { action() }
+        }
+
+    private fun railAction(label: String, description: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            text = label
+            contentDescription = description
+            gravity = Gravity.CENTER
+            textSize = 21f
+            setTextColor(muted)
+            setBackgroundColor(Color.TRANSPARENT)
+            setOnClickListener { action() }
+        }
+
     private fun renderEditor() {
         editor.setText(files[activeFile] ?: "")
         editor.setSelection(editor.text.length)
@@ -223,17 +296,31 @@ class MainActivity : Activity() {
     private fun renderTabs() {
         tabsBar.removeAllViews()
         openTabs.toList().forEach { name ->
-            val b = TextView(this).apply {
-                text = (if (name == activeFile) "▰ " else "  ") + name + "  ×"
-                textSize = 11f
-                setTextColor(if (name == activeFile) Color.WHITE else muted)
-                setPadding(dp(10), dp(10), dp(10), dp(8))
-                setBackground(if (name == activeFile) rounded(Color.rgb(43, 48, 72), 9) else rounded(panel, 9))
-                setOnClickListener {
-                    if (name == activeFile) closeTab(name) else switchFile(name)
-                }
+            val active = name == activeFile
+            val tab = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), 0, dp(8), 0)
+                setBackgroundColor(if (active) bg else panel)
             }
-            tabsBar.addView(b, LinearLayout.LayoutParams(-2, -1).apply { marginEnd = dp(4) })
+            val title = TextView(this).apply {
+                text = name
+                textSize = 12f
+                setTextColor(if (active) fg else muted)
+                setPadding(0, dp(8), dp(8), dp(8))
+                setOnClickListener { switchFile(name) }
+            }
+            val close = TextView(this).apply {
+                text = "×"
+                textSize = 16f
+                setTextColor(muted)
+                setPadding(dp(4), dp(5), 0, dp(5))
+                setOnClickListener { closeTab(name) }
+            }
+            tab.addView(title)
+            tab.addView(close)
+            tab.setOnClickListener { switchFile(name) }
+            tabsBar.addView(tab, LinearLayout.LayoutParams(-2, -1))
         }
     }
 
@@ -625,10 +712,13 @@ class MainActivity : Activity() {
 
     private fun button(label: String, primary: Boolean, action: () -> Unit): TextView =
         TextView(this).apply {
-            text = label; gravity = Gravity.CENTER; textSize = 12f
-            setTextColor(Color.WHITE); typeface = if (primary) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            setPadding(dp(11), 0, dp(11), 0)
-            setBackground(rounded(if (primary) accent else Color.rgb(35, 48, 66), 10))
+            text = label
+            gravity = Gravity.CENTER
+            textSize = 12f
+            setTextColor(if (primary) Color.WHITE else fg)
+            typeface = if (primary) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            setPadding(dp(10), 0, dp(10), 0)
+            setBackgroundColor(if (primary) accent else panel)
             setOnClickListener { action() }
         }
 
