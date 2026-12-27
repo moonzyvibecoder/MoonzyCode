@@ -13,7 +13,7 @@ An offline-first Android code editor built with Kotlin, WebView, and the embedde
 - Language modes for JavaScript, TypeScript, HTML, CSS, JSON, Python, Java, Kotlin, Lua, Luau, XML, Markdown, YAML, SQL, Shell, Rust, and Go.
 - Lua/Luau syntax highlighting and starter snippets, including Roblox-oriented examples. These are editing modes, not Luau execution or Roblox Studio integration.
 - Explorer folder tree with collapsible folders, nested workspace file paths, and workspace filtering.
-- HTML preview controls for refresh and mobile/tablet/fit viewport widths.
+- HTML preview controls for refresh and mobile/tablet/fit viewport widths, including horizontal scrolling for wider device previews.
 - Find next, replace selected match, replace all, JSON/HTML/XML/SVG/CSS formatting, comment/uncomment, auto-indent, word wrap, font-size and theme settings.
 - Go to Line with Ctrl+G and a touch toolbar action.
 - All editor runtime assets are bundled locally; editing and autocomplete do not require a network connection.
