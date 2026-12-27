@@ -201,7 +201,7 @@ function removeFile(){if(Object.keys(db).length<2)return toast('Keep at least on
 function duplicateFile(){let n=active.replace(/(\.[^.]+)?$/, '-copy$1');if(db[n])return toast('Copy already exists');db[n]={text:src.value,dirty:true};tabs.push(n);switchTo(n);toast('File duplicated')}
 function closeTab(n){if(db[n].dirty&&!confirm('Close tab with unsaved changes?'))return;tabs=tabs.filter(x=>x!==n);if(!tabs.length)tabs=[Object.keys(db)[0]];if(active===n)switchTo(tabs[tabs.length-1]);else render()}
 function openFile(){if(window.Android)Android.openFile();else toast('Open device file requires Android app')}
-function save(){db[active].text=src.value;db[active].dirty=false;persist();if(window.Android)Android.save(src.value,active);render();toast('Saved')}
+function save(){db[active].text=src.value;db[active].dirty=false;persist();if(window.Android){Android.save(src.value,active);render();return}render();toast('Saved to workspace')}
 function saveAs(){if(window.Android)Android.saveAs(src.value,active);else{let blob=new Blob([src.value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=active;a.click();URL.revokeObjectURL(a.href);toast('Exported')}}
 function findNext(){let q=$('find').value;if(!q)return;let i=src.value.indexOf(q,src.selectionEnd);if(i<0)i=src.value.indexOf(q);if(i<0)return toast('No match');src.focus();src.setSelectionRange(i,i+q.length);paint()}
 function replaceOne(){let q=$('find').value,r=$('replace').value;if(!q)return;if(src.value.slice(src.selectionStart,src.selectionEnd)===q){src.setRangeText(r,src.selectionStart,src.selectionEnd,'end');changed()}else findNext()}
