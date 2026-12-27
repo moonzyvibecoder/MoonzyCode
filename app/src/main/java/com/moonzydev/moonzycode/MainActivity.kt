@@ -25,10 +25,12 @@ class MainActivity : Activity() {
     private var pendingSaveName = "untitled.txt"
     private val openRequest = 100
     private val saveRequest = 101
-    private val workspaceDir: File by lazy { File(filesDir, "workspace").apply { mkdirs() } }
+    private val workspaceDir: File by lazy {
+        File(filesDir, "workspace").apply { mkdirs() }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        restoreDocumentUris()
         window.statusBarColor = android.graphics.Color.rgb(12, 15, 20)
         window.navigationBarColor = android.graphics.Color.rgb(18, 23, 32)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -75,18 +77,6 @@ class MainActivity : Activity() {
         @JavascriptInterface fun terminal(command: String) {
             runOnUiThread { runWorkspaceCommand(command) }
         }
-        @JavascriptInterface fun saveWorkspaceFile(name: String, content: String) {
-            runOnUiThread {
-                try {
-                    val file = workspaceTarget(safeDocumentName(name))
-                    file.parentFile?.mkdirs()
-                    file.writeText(content, Charsets.UTF_8)
-                    sendTerminal("Saved to app workspace: " + file.name)
-                } catch (e: Exception) {
-                    sendTerminal("Save failed: " + (e.message ?: "workspace error"))
-                }
-            }
-        }
     }
 
     private fun safeDocumentName(raw: String): String {
@@ -107,10 +97,12 @@ class MainActivity : Activity() {
     private fun saveContent(content: String, rawName: String) {
         val name = safeDocumentName(rawName)
         val uri = fileUris[name]
-        if (uri == null || !writeToUri(uri, content)) {
+        if (uri == null) {
             pendingSave = content
             pendingSaveName = name
             launchSaveAs()
+        } else {
+            writeToUri(uri, content)
         }
     }
 
@@ -124,126 +116,15 @@ class MainActivity : Activity() {
         startActivityForResult(intent, saveRequest)
     }
 
-    private fun writeToUri(uri: Uri, content: String): Boolean {
-        return try {
+    private fun writeToUri(uri: Uri, content: String) {
+        try {
             val stream = contentResolver.openOutputStream(uri, "wt")
                 ?: throw IllegalStateException("Storage provider did not open the file")
             stream.bufferedWriter(Charsets.UTF_8).use { it.write(content) }
             toast("Saved to device")
-            true
         } catch (e: Exception) {
             toast("Save failed: ${e.message ?: "storage error"}")
-            false
         }
-    }
-
-    private fun rememberDocumentUri(name: String, uri: Uri) {
-        fileUris[name] = uri
-        getSharedPreferences("document_uris", MODE_PRIVATE).edit()
-            .putString(name, uri.toString()).apply()
-    }
-
-    private fun restoreDocumentUris() {
-        val saved = getSharedPreferences("document_uris", MODE_PRIVATE).all
-        saved.forEach { (name, value) ->
-            if (value is String) {
-                try { fileUris[name] = Uri.parse(value) } catch (_: Exception) { }
-            }
-        }
-    }
-
-    private fun sendTerminal(message: String) {
-        web.evaluateJavascript("window.appendTerminal(" + JSONObject.quote(message) + ")", null)
-    }
-
-    private fun runWorkspaceCommand(raw: String) {
-        val input = raw.trim()
-        if (input.isEmpty()) return
-        val command = input.substringBefore(' ')
-        val rest = input.substringAfter(' ', "").trim()
-        val output = try {
-            when (command) {
-                "help" -> "Workspace commands:\nhelp, clear, pwd, whoami, date, ls\nmkdir <folder>, touch <file>, cat <file>, open <file>\nwrite <file> <text>, echo <text>, save\nFiles stay inside MoonzyCode's private workspace."
-                "clear" -> "__CLEAR__"
-                "pwd" -> workspaceDir.canonicalPath
-                "whoami" -> "moonzy-user (Android app sandbox)"
-                "date" -> SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.getDefault()).format(Date())
-                "ls" -> {
-                    val entries = workspaceDir.listFiles()?.sortedBy { it.name }.orEmpty()
-                    if (entries.isEmpty()) "(workspace is empty)"
-                    else entries.joinToString("\n") { if (it.isDirectory) it.name + "/" else it.name }
-                }
-                "mkdir" -> {
-                    if (rest.isBlank()) "Usage: mkdir <folder>"
-                    else {
-                        val dir = workspaceTarget(rest)
-                        if (dir.exists()) "Already exists: $rest"
-                        else if (dir.mkdirs()) "Created directory: $rest" else "Could not create directory"
-                    }
-                }
-                "touch" -> {
-                    if (rest.isBlank()) "Usage: touch <file>"
-                    else {
-                        val file = workspaceTarget(rest)
-                        if (file.exists()) "Already exists: $rest"
-                        else {
-                            file.parentFile?.mkdirs()
-                            if (file.createNewFile()) "Created file: $rest" else "Could not create file"
-                        }
-                    }
-                }
-                "cat" -> {
-                    if (rest.isBlank()) "Usage: cat <file>"
-                    else {
-                        val file = workspaceTarget(rest)
-                        if (!file.isFile) "File not found: $rest"
-                        else if (file.length() > 256_000) "File too large to print (limit 256 KB)"
-                        else file.readText(Charsets.UTF_8)
-                    }
-                }
-                "open" -> {
-                    if (rest.isBlank()) "Usage: open <file>"
-                    else {
-                        val file = workspaceTarget(rest)
-                        if (!file.isFile) "File not found: $rest"
-                        else if (file.length() > 512_000) "File too large to open (limit 512 KB)"
-                        else {
-                            val name = JSONObject.quote(file.name)
-                            val content = JSONObject.quote(file.readText(Charsets.UTF_8))
-                            web.evaluateJavascript("window.loadWorkspaceFile(" + name + "," + content + ")", null)
-                            "Opened " + file.name + " in editor"
-                        }
-                    }
-                }
-                "write" -> {
-                    val name = rest.substringBefore(' ')
-                    val value = rest.substringAfter(' ', "")
-                    if (name.isBlank() || value.isEmpty()) "Usage: write <file> <text>"
-                    else {
-                        val file = workspaceTarget(name)
-                        file.parentFile?.mkdirs()
-                        file.writeText(value, Charsets.UTF_8)
-                        "Wrote " + value.length + " characters to " + name
-                    }
-                }
-                "echo" -> rest
-                else -> "Unknown command: $command. Type help."
-            }
-        } catch (e: Exception) {
-            "Error: " + (e.message ?: e.javaClass.simpleName)
-        }
-        sendTerminal(output)
-    }
-
-    private fun workspaceTarget(raw: String): File {
-        val name = raw.trim().removeSurrounding("\"").removeSurrounding("'")
-        require(name.isNotBlank()) { "A file or folder name is required" }
-        val root = workspaceDir.canonicalFile
-        val target = File(root, name).canonicalFile
-        require(target.path.startsWith(root.path + File.separator)) {
-            "Path must stay inside the MoonzyCode workspace"
-        }
-        return target
     }
 
     private fun displayName(uri: Uri): String {
@@ -269,6 +150,79 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun runWorkspaceCommand(raw: String) {
+        val input = raw.trim()
+        if (input.isEmpty()) return
+        val command = input.substringBefore(' ')
+        val rest = input.substringAfter(' ', "").trim()
+        val output = try {
+            when (command) {
+                "help" -> "Workspace terminal commands:\nhelp, clear, pwd, whoami, date, ls\nmkdir <folder>, touch <file>, cat <file>, write <file> <text>\nFiles are restricted to MoonzyCode's private workspace."
+                "clear" -> "__CLEAR__"
+                "pwd" -> workspaceDir.canonicalPath
+                "whoami" -> "moonzy-user (Android app sandbox)"
+                "date" -> SimpleDateFormat("EEE MMM dd HH:mm:ss z yyyy", Locale.getDefault()).format(Date())
+                "ls" -> {
+                    val entries = workspaceDir.listFiles()?.sortedBy { it.name }.orEmpty()
+                    if (entries.isEmpty()) "(workspace is empty)"
+                    else entries.joinToString("\n") { if (it.isDirectory) "${it.name}/" else it.name }
+                }
+                "mkdir" -> {
+                    if (rest.isBlank()) "Usage: mkdir <folder>"
+                    else {
+                        val dir = workspaceTarget(rest)
+                        if (dir.exists()) "Already exists: $rest"
+                        else if (dir.mkdirs()) "Created directory: $rest" else "Could not create directory"
+                    }
+                }
+                "touch" -> {
+                    if (rest.isBlank()) "Usage: touch <file>"
+                    else {
+                        val file = workspaceTarget(rest)
+                        if (file.exists()) "Already exists: $rest"
+                        else if (file.parentFile?.mkdirs() != false && file.createNewFile()) "Created file: $rest"
+                        else "Could not create file"
+                    }
+                }
+                "cat" -> {
+                    if (rest.isBlank()) "Usage: cat <file>"
+                    else {
+                        val file = workspaceTarget(rest)
+                        if (!file.isFile) "File not found: $rest"
+                        else if (file.length() > 256_000) "File too large to print (limit 256 KB)"
+                        else file.readText(Charsets.UTF_8)
+                    }
+                }
+                "write" -> {
+                    val name = rest.substringBefore(' ')
+                    val value = rest.substringAfter(' ', "")
+                    if (name.isBlank() || value.isEmpty()) "Usage: write <file> <text>"
+                    else {
+                        val file = workspaceTarget(name)
+                        file.parentFile?.mkdirs()
+                        file.writeText(value, Charsets.UTF_8)
+                        "Wrote ${value.length} characters to $name"
+                    }
+                }
+                "echo" -> rest
+                else -> "Unknown command: $command. Type help."
+            }
+        } catch (e: Exception) {
+            "Error: ${e.message ?: e.javaClass.simpleName}"
+        }
+        val quoted = JSONObject.quote(output)
+        web.evaluateJavascript("window.appendTerminal($quoted)", null)
+    }
+
+    private fun workspaceTarget(raw: String): File {
+        val name = raw.trim().removeSurrounding("\"").removeSurrounding("'")
+        require(name.isNotBlank()) { "A file or folder name is required" }
+        val root = workspaceDir.canonicalFile
+        val target = File(root, name).canonicalFile
+        require(target.path.startsWith(root.path + File.separator)) { "Path must stay inside the MoonzyCode workspace" }
+        return target
+    }
+
     @Deprecated("Deprecated Android document-picker callback retained for broad device compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -281,7 +235,7 @@ class MainActivity : Activity() {
             try {
                 val content = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     ?: throw IllegalStateException("Could not read the selected file")
-                rememberDocumentUri(name, uri)
+                fileUris[name] = uri
                 val quoted = JSONObject.quote(content)
                 val quotedName = JSONObject.quote(name)
                 web.evaluateJavascript("window.setCode($quoted);window.setFileName($quotedName)", null)
@@ -291,7 +245,8 @@ class MainActivity : Activity() {
             }
         } else if (requestCode == saveRequest) {
             val name = pendingSaveName
-            if (writeToUri(uri, pendingSave)) rememberDocumentUri(name, uri)
+            fileUris[name] = uri
+            writeToUri(uri, pendingSave)
             pendingSave = ""
             pendingSaveName = "untitled.txt"
         }
