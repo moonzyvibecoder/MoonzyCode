@@ -28,6 +28,7 @@ class MainActivity : Activity() {
     private val workspaceDir: File by lazy { File(filesDir, "workspace").apply { mkdirs() } }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        restoreDocumentUris()
         window.statusBarColor = android.graphics.Color.rgb(12, 15, 20)
         window.navigationBarColor = android.graphics.Color.rgb(18, 23, 32)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -106,12 +107,10 @@ class MainActivity : Activity() {
     private fun saveContent(content: String, rawName: String) {
         val name = safeDocumentName(rawName)
         val uri = fileUris[name]
-        if (uri == null) {
+        if (uri == null || !writeToUri(uri, content)) {
             pendingSave = content
             pendingSaveName = name
             launchSaveAs()
-        } else {
-            writeToUri(uri, content)
         }
     }
 
@@ -125,14 +124,31 @@ class MainActivity : Activity() {
         startActivityForResult(intent, saveRequest)
     }
 
-    private fun writeToUri(uri: Uri, content: String) {
-        try {
+    private fun writeToUri(uri: Uri, content: String): Boolean {
+        return try {
             val stream = contentResolver.openOutputStream(uri, "wt")
                 ?: throw IllegalStateException("Storage provider did not open the file")
             stream.bufferedWriter(Charsets.UTF_8).use { it.write(content) }
             toast("Saved to device")
+            true
         } catch (e: Exception) {
             toast("Save failed: ${e.message ?: "storage error"}")
+            false
+        }
+    }
+
+    private fun rememberDocumentUri(name: String, uri: Uri) {
+        fileUris[name] = uri
+        getSharedPreferences("document_uris", MODE_PRIVATE).edit()
+            .putString(name, uri.toString()).apply()
+    }
+
+    private fun restoreDocumentUris() {
+        val saved = getSharedPreferences("document_uris", MODE_PRIVATE).all
+        saved.forEach { (name, value) ->
+            if (value is String) {
+                try { fileUris[name] = Uri.parse(value) } catch (_: Exception) { }
+            }
         }
     }
 
@@ -265,7 +281,7 @@ class MainActivity : Activity() {
             try {
                 val content = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                     ?: throw IllegalStateException("Could not read the selected file")
-                fileUris[name] = uri
+                rememberDocumentUri(name, uri)
                 val quoted = JSONObject.quote(content)
                 val quotedName = JSONObject.quote(name)
                 web.evaluateJavascript("window.setCode($quoted);window.setFileName($quotedName)", null)
@@ -275,8 +291,7 @@ class MainActivity : Activity() {
             }
         } else if (requestCode == saveRequest) {
             val name = pendingSaveName
-            fileUris[name] = uri
-            writeToUri(uri, pendingSave)
+            if (writeToUri(uri, pendingSave)) rememberDocumentUri(name, uri)
             pendingSave = ""
             pendingSaveName = "untitled.txt"
         }
