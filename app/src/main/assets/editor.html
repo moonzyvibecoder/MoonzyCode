@@ -44,7 +44,7 @@ button{color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 .tab .dirty{color:var(--accent);font-size:9px}.tab .close{font-size:14px;opacity:.6}
 .langIcon{width:23px;height:23px;flex:none;display:inline-grid;place-items:center;border-radius:6px;
  background:#202a38;border:1px solid #303b4b;color:#b8c5d7;font:750 8px ui-monospace,monospace;letter-spacing:-.4px}
-.lang-js,.lang-ts{color:#d9c9ff;background:#292541;border-color:#403867}
+.lang-js,.lang-ts{color:#d9c9ff;background:#292541;border-color:#403867}.lang-lua,.lang-luau{color:#9bd6a8;background:#20372a;border-color:#31553b}
 .lang-py{color:#f0cf8b}.lang-kt,.lang-java{color:#f0a9c7}.lang-html{color:#f2a27c}
 .lang-css{color:#8ed2ee}.lang-json{color:#a6d7a3}.lang-md{color:#c6b8ff}
 .findbar{display:none;gap:6px;padding:6px;border-radius:9px}.findbar.show{display:flex}
@@ -319,7 +319,7 @@ function insertSnippet(){
   css:[['Flex container','.container {\n    display: flex;\n    gap: 1rem;\n    align-items: center;\n}'],['Media query','@media (max-width: 600px) {\n    \n}']],
   py:[['Main function','def main():\n    print("Hello world")\n\nif __name__ == "__main__":\n    main()'],['Try / except','try:\n    pass\nexcept Exception as error:\n    print(error)']],
   kt:[['Main function','fun main() {\n    println("Hello world")\n}'],['Function','fun greet(name: String): String {\n    return "Hello, " + name\n}']],
-  json:[['JSON object','{\n    "name": "MoonzyCode",\n    "enabled": true\n}']],\n  lua:[['Local function','local function greet(name)\\n    print("Hello, " .. name)\\nend\\n\\ngreet("Developer")'],['Roblox Script','local Players = game:GetService("Players")\\n\\nPlayers.PlayerAdded:Connect(function(player)\\n    print("Welcome, " .. player.Name)\\nend)']],\n  luau:[['Typed function','local function add(a: number, b: number): number\\n    return a + b\\nend'],['Roblox ModuleScript','local Module = {}\\n\\nfunction Module.init()\\n    print("Module ready")\\nend\\n\\nreturn Module']]
+  json:[['JSON object','{\n    "name": "MoonzyCode",\n    "enabled": true\n}']],\n  lua:[['Local function','local function greet(name)\n    print("Hello, " .. name)\nend\n\ngreet("Developer")'],['Roblox Script','local Players = game:GetService("Players")\n\nPlayers.PlayerAdded:Connect(function(player)\n    print("Welcome, " .. player.Name)\nend)']],\n  luau:[['Typed function','local function add(a: number, b: number): number\n    return a + b\nend'],['Roblox ModuleScript','local Module = {}\n\nfunction Module.init()\n    print("Module ready")\nend\n\nreturn Module']]
  };
  const items=catalog[ext(active)]||[];
  if(!items.length)return toast('No snippets for this file type');
