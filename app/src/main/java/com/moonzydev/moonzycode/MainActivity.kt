@@ -168,7 +168,7 @@ class MainActivity : Activity() {
         commandInput = EditText(this).apply {
             hint = "help, ls, date, echo..."
             setTextColor(fg); setHintTextColor(muted); textSize = 13f
-            singleLine = true; setPadding(dp(10), 0, dp(8), 0)
+            setSingleLine(true); setPadding(dp(10), 0, dp(8), 0)
             setBackground(rounded(panel, 10))
             setOnEditorActionListener { _, _, _ -> executeCommand(); true }
         }
