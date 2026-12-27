@@ -244,11 +244,11 @@ function command(){
  const value=split<0?'':rest.slice(split+1);
  const validName=n=>/^[\w.-]+$/.test(n)&&n!=='.'&&n!=='..';
  if(cmd==='clear'){$('output').replaceChildren();return}
- if(cmd==='help'){termLine('Commands: help, clear, pwd, date, ls, touch <file>, cat <file>, write <file> <text>, open <file>, mv <old> <new>');return}
+ if(cmd==='help'){termLine('Commands: help, clear, pwd, date, ls, touch <file>, cat <file>, write <file> <text>, open <file>, mv <old> <new>, save');return}
  if(cmd==='pwd'){termLine('/MoonzyCode/workspace');return}
  if(cmd==='date'){termLine(new Date().toString());return}
  if(cmd==='ls'){const names=Object.keys(db).sort();termLine(names.length?names.join('    '):'(workspace is empty)');return}
- if(cmd==='echo'){termLine(rest);return}
+ if(cmd==='echo'){termLine(rest);return}\n if(cmd==='save'){save();termLine('Save action requested for '+active);return}
  if(cmd==='touch'){
   if(!validName(rest))return termLine('Usage: touch <file> (simple file name only)');
   if(db[rest])return termLine('Already exists: '+rest);
