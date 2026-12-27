@@ -2,14 +2,28 @@
 
 All notable changes to MoonzyCode are documented here.
 
-## Unreleased — Android editor and workspace upgrade
+## Unreleased — VS Code-inspired editor cleanup
+
+### Fixed
+- Replaced browser-native confirmation prompts with in-app dialogs so destructive file actions work inside Android WebView.
+- Added a visible Close Preview control and global Escape handling for overlays, dialogs, and preview.
+- Android Save now reports success or cancellation back to the editor instead of marking a document saved before the storage operation finishes.
+- Closing a dirty tab and deleting a workspace file now use an explicit in-app confirmation dialog.
+
+### Improved
+- Reworked the interface around a restrained VS Code-like dark palette, compact tabs, a flat activity/navigation surface, and less rounded controls.
+- Removed decorative violet/glass theme variants in favor of one consistent dark editor theme.
+- Matched Android system bars to the editor surface.
+- Kept the mobile editor layout compact and touch-friendly.
+
+## v1.1.0 — Android editor and workspace upgrade
 
 ### Added
 - A persistent workspace console with real file operations against the editor's own saved files: touch, cat, write, open, and mv.
 - Console output is connected to the current editor workspace rather than returning hard-coded file-list examples.
 
 ### Improved
-- Saving a tab now targets the Android document associated with that filename instead of a single global last-opened URI.
+- Saving a tab targets the Android document associated with that filename instead of a single global last-opened URI.
 - Save As remembers the selected document for subsequent saves.
 - Document display names are read from the Android Storage Access Framework provider.
 - Updated the mobile editor interface to a compact, editor-first dark IDE layout.
