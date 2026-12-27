@@ -212,6 +212,53 @@ window.appendTerminal=function(message){
  termLine(String(message));
 };
 function command(){
+ const raw=$('command').value.trim();
+ if(!raw)return;
+ termLine('› '+raw);$('command').value='';
+ const cmd=raw.split(/\s+/,1)[0].toLowerCase();
+ const rest=raw.slice(cmd.length).trim();
+ const split=rest.indexOf(' ');
+ const name=split<0?rest:rest.slice(0,split);
+ const value=split<0?'':rest.slice(split+1);
+ const validName=n=>/^[\w.-]+$/.test(n)&&n!=='.'&&n!=='..';
+ if(cmd==='clear'){$('output').replaceChildren();return}
+ if(cmd==='help'){termLine('Commands: help, clear, pwd, whoami, date, ls, touch <file>, cat <file>, write <file> <text>, open <file>, mv <old> <new>');return}
+ if(cmd==='pwd'){termLine('/MoonzyCode/workspace');return}
+ if(cmd==='whoami'){termLine('moonzy-user');return}
+ if(cmd==='date'){termLine(new Date().toString());return}
+ if(cmd==='ls'){const names=Object.keys(db).sort();termLine(names.length?names.join('    '):'(workspace is empty)');return}
+ if(cmd==='echo'){termLine(rest);return}
+ if(cmd==='touch'){
+  if(!validName(rest))return termLine('Usage: touch <file> (simple file name only)');
+  if(db[rest])return termLine('Already exists: '+rest);
+  db[rest]={text:'',dirty:false};tabs.push(rest);switchTo(rest);persist();termLine('Created '+rest);return;
+ }
+ if(cmd==='cat'){
+  if(!validName(rest))return termLine('Usage: cat <file>');
+  if(!db[rest])return termLine('File not found: '+rest);
+  termLine(db[rest].text||'(empty file)');return;
+ }
+ if(cmd==='write'){
+  if(!validName(name)||split<0)return termLine('Usage: write <file> <text>');
+  if(!db[name])db[name]={text:'',dirty:false};
+  db[name].text=value;db[name].dirty=false;
+  if(active===name){src.value=value;paint()}
+  render();persist();termLine('Wrote '+value.length+' characters to '+name);return;
+ }
+ if(cmd==='open'){
+  if(!validName(rest)||!db[rest])return termLine('File not found: '+rest);
+  switchTo(rest);termLine('Opened '+rest);return;
+ }
+ if(cmd==='mv'){
+  const newName=value.trim();
+  if(!validName(name)||!validName(newName)||!db[name])return termLine('Usage: mv <existing-file> <new-file>');
+  if(db[newName])return termLine('Destination already exists: '+newName);
+  db[newName]=db[name];delete db[name];tabs=tabs.map(n=>n===name?newName:n);
+  if(active===name)active=newName;
+  src.value=db[active].text;paint();render();persist();termLine('Renamed '+name+' to '+newName);return;
+ }
+ termLine('Unknown command: '+cmd+'. Type help.');
+}
  const value=$('command').value.trim();
  if(!value)return;
  termLine('› '+value);
