@@ -244,9 +244,8 @@ function command(){
  const value=split<0?'':rest.slice(split+1);
  const validName=n=>/^[\w.-]+$/.test(n)&&n!=='.'&&n!=='..';
  if(cmd==='clear'){$('output').replaceChildren();return}
- if(cmd==='help'){termLine('Commands: help, clear, pwd, whoami, date, ls, touch <file>, cat <file>, write <file> <text>, open <file>, mv <old> <new>');return}
+ if(cmd==='help'){termLine('Commands: help, clear, pwd, date, ls, touch <file>, cat <file>, write <file> <text>, open <file>, mv <old> <new>');return}
  if(cmd==='pwd'){termLine('/MoonzyCode/workspace');return}
- if(cmd==='whoami'){termLine('moonzy-user');return}
  if(cmd==='date'){termLine(new Date().toString());return}
  if(cmd==='ls'){const names=Object.keys(db).sort();termLine(names.length?names.join('    '):'(workspace is empty)');return}
  if(cmd==='echo'){termLine(rest);return}
