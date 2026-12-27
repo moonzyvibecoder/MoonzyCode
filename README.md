@@ -1,43 +1,49 @@
 # MoonzyCode
 
-A lightweight Android code editor built with Kotlin and a local WebView editor UI.
+A lightweight Android code editor built with Kotlin and a local WebView editor.
 
-## Working features
+## Implemented features
 
-- Multi-file editor tabs and an in-app Explorer.
-- Persistent editor workspace stored locally by the app.
+- Multi-file editor tabs and an Explorer backed by browser local storage.
+- Workspace state and editor files persist across normal app restarts.
 - Create, rename, duplicate, close, and delete editor files.
-- Android Storage Access Framework integration for opening files and saving them back to the selected document.
-- Per-file document URI tracking, so saving one tab does not overwrite the last file opened in another tab.
-- Find next, replace selected match, JSON formatting, comment/uncomment, auto-indent, word wrap, font-size and theme settings.
-- HTML preview for local .html files.
-- Basic JavaScript runner for browser JavaScript snippets; it is not Node.js and does not support npm packages or native modules.
-- Workspace console commands operate on the actual persistent editor files: help, clear, pwd, date, ls, touch, cat, write, open, and mv.
+- Open documents through Android's Storage Access Framework and save changes back to the selected document.
+- Each opened document is tracked separately for saving.
+- Find next, replace selected match, replace all, JSON formatting, comment/uncomment, auto-indent, word wrap, font-size and theme settings.
+- Insertable code snippets for supported starter templates.
+- HTML preview in a sandboxed iframe.
+- Basic JavaScript execution in a sandboxed iframe. This is not Node.js and does not include npm, native modules, or a debugger.
+- Workspace console commands that operate on the editor's own local workspace.
 
 ## Workspace console
 
-The console is a small command interface for MoonzyCode's own editor workspace, not an Android/Linux shell.
+Commands operate on files shown in the MoonzyCode Explorer. They do not execute arbitrary Android/Linux shell commands.
 
-Examples:
-- touch app.js — create a file and open it.
-- write app.js console.log("hello") — replace that file's contents.
-- cat app.js — print its current contents.
-- open app.js — open the file in the editor.
-- mv app.js main.js — rename the file.
-- ls — list current workspace files.
+- help, clear, pwd, date, ls
+- touch <file> — create a workspace file and open it.
+- cat <file> — print a workspace file in the console.
+- write <file> <text> — create or replace a file's contents.
+- open <file> — switch to an existing workspace file.
+- mv <old> <new> — rename a workspace file.
+- save — invoke the normal save flow for the active file.
 
-## Build a debug APK
+The workspace is stored in WebView local storage. Use Open or Export to exchange files with folders and providers on the Android device.
+
+## Build
 
 1. Open the repository in Android Studio.
 2. Install Android SDK Platform 35 and use JDK 17.
-3. Run gradle :app:assembleDebug (or use Build > Build APK(s)).
-4. The output is app/build/outputs/apk/debug/app-debug.apk.
+3. Run gradle :app:assembleDebug or use Build > Build APK(s).
+4. Android Studio's raw output is app/build/outputs/apk/debug/app-debug.apk.
+5. The GitHub Actions workflow copies the output to MoonzyCode.apk and uploads that named artifact. GitHub Release assets also use MoonzyCode.apk.
 
-GitHub Actions builds a debug APK for pull requests and uploads it as an artifact. Merges to main also publish a GitHub Release containing the debug APK. Debug APKs are for testing, not Play Store release builds.
+This is a debug build for testing, not a signed Play Store production release. The app currently targets ARM64 (arm64-v8a) devices.
 
 ## Current limitations
 
-- The editor uses a lightweight textarea/highlighter implementation, not Monaco or CodeMirror.
-- JavaScript execution is basic; Node.js, npm, Python, Kotlin, language servers, and debugger integration are not included.
-- Workspace files are stored in the app's local editor storage; files opened through Android's document picker are external documents. Use Open/Save to exchange files between them.
+- The editor is a lightweight textarea with basic token highlighting, not Monaco or CodeMirror.
+- Language labels and file icons do not mean that each language has a compiler or full language-server support.
+- JavaScript execution is limited to basic JavaScript; Node.js, npm, Python, Kotlin, language servers, and debugger integration are not included.
+- HTML preview supports local HTML content; it is not a full browser.
+- Workspace files in local storage and external Android documents are separate until you open or export/save them.
 - Test on a physical Android device before treating a build as stable.
