@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#090b16"><title>MoonzyCode</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#090b16"><title>MoonzyCode v1.1.0</title>
 <style>
 :root{color-scheme:dark;--bg:#090D16;--glass:rgba(25,34,52,.76);--glass2:rgba(31,41,59,.78);--line:rgba(210,220,255,.13);--text:#f3f4ff;--muted:#9ba4c2;--accent:#a88bff;--cyan:#73ddf5;--green:#7be2bb;--editor:#0b111d;--code:#e5e8ff;--radius:22px;--blur:24px;--font:14px}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body:before,body:after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(65px);opacity:.38;pointer-events:none}body:before{width:260px;height:260px;background:#6244cc;top:-90px;left:-80px}body:after{width:240px;height:240px;background:#1b8eaa;right:-110px;bottom:12%}
@@ -119,7 +119,7 @@ body:before,body:after{display:none}
 
 </style></head>
 <body><div class="app">
-<header class="top glass"><button class="iconBtn" onclick="drawer(true)" aria-label="Open explorer">☰</button><div class="brandIcon">☾</div><div class="brand">MoonzyCode<small>CODE STUDIO</small></div><div class="grow"></div><button class="iconBtn" onclick="search(true)" title="Find">⌕</button><button class="iconBtn" onclick="save()" title="Save">⌑</button><button class="run" onclick="run()">▶ Run</button></header>
+<header class="top glass"><button class="iconBtn" onclick="drawer(true)" aria-label="Open explorer">☰</button><div class="brandIcon">☾</div><div class="brand">MoonzyCode<small>ANDROID CODE EDITOR · v1.1.0</small></div><div class="grow"></div><button class="iconBtn" onclick="search(true)" title="Find">⌕</button><button class="iconBtn" onclick="save()" title="Save">⌑</button><button class="run" onclick="run()">▶ Run</button></header>
 <div class="toolbar glass"><button class="tool primary" onclick="newFile()">＋ New</button><button class="tool" onclick="openFile()">↗ Open</button><button class="tool" onclick="saveAs()">⇩ Export</button><button class="tool" onclick="format()">✧ Format</button><button class="tool" onclick="insertSnippet()">⌘ Snippets</button><button class="tool" onclick="previewHTML()">◫ Preview</button><button class="tool" onclick="terminal(true)">⌁ Console</button></div>
 <main class="workspace"><div class="projectBar glass"><span class="dot"></span><strong>MY WORKSPACE</strong><span>›</span><span id="crumb">index.js</span><span class="grow"></span><span id="saveState">All changes saved</span></div>
 <div class="tabs glass" id="tabs"></div>
