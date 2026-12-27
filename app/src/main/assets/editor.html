@@ -132,6 +132,84 @@ button{color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 .iconBtn svg,.run svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .run{display:flex;align-items:center;gap:6px}
 .tool .ti{font-size:12px;opacity:.85;font-weight:700}
+
+/* VS Code-inspired compact interface */
+:root{
+ color-scheme:dark;--bg:#1e1e1e;--panel:#252526;--panel-2:#2d2d30;--editor:#1e1e1e;
+ --line:#383838;--text:#cccccc;--muted:#858585;--accent:#007acc;--accent-soft:#094771;
+ --green:#89d185;--code:#d4d4d4;--font:13px
+}
+html,body{background:#1e1e1e;color:#ccc}
+.app{max-width:none;padding:0;gap:0;background:#1e1e1e}
+.glass{background:#252526;border:0;border-bottom:1px solid #333;box-shadow:none;border-radius:0}
+.top{height:44px;padding:0 10px;gap:9px}
+.brandIcon{display:none}
+.brand{font-size:13px;font-weight:600;letter-spacing:0;color:#ddd}
+.brand small{font-size:9px;letter-spacing:.4px;color:#858585;font-weight:400}
+.iconBtn{width:32px;height:32px;border:0;border-radius:3px;background:transparent;color:#ccc}
+.iconBtn:hover,.tool:hover,.nav button:hover{background:#333}
+.iconBtn:active,.tool:active,.nav button:active{background:#094771}
+.run{height:29px;padding:0 10px;border-radius:3px;background:#0e639c;color:#fff;font-weight:500}
+.run:active{background:#1177bb}
+.toolbar{height:36px;padding:0 7px;gap:2px;overflow-x:auto}
+.tool{padding:7px 9px;border-radius:3px;border:0;color:#bbb;font-size:11px}
+.tool.primary{background:#094771;color:#fff;border:0}
+.workspace{gap:0}
+.projectBar{height:27px;padding:0 12px;border:0;border-bottom:1px solid #333;border-radius:0;background:#1e1e1e;color:#858585}
+.projectBar strong{font-size:10px;color:#ccc;font-weight:500;letter-spacing:.2px}
+.dot{width:5px;height:5px;box-shadow:none}
+.tabs{height:35px;border-radius:0;background:#252526;border-bottom:1px solid #333}
+.tab{min-width:105px;padding:0 10px;border-right:1px solid #333;font-size:12px}
+.tab.active{background:#1e1e1e;color:#fff;box-shadow:inset 0 1px #007acc}
+.langIcon{border:0;border-radius:2px;background:transparent}
+.editorShell{border:0;border-radius:0;background:#1e1e1e;box-shadow:none}
+.gutter{width:44px;background:#1e1e1e;color:#858585;padding-right:12px;font-size:12px}
+.hl,.src{padding:10px 12px 48px;font-size:var(--font);line-height:1.65}
+.hl{color:#d4d4d4}
+.src{caret-color:#fff}
+.src::selection{background:#264f78}
+.k{color:#569cd6}.s{color:#ce9178}.n,.bool{color:#b5cea8}.c{color:#6a9955}
+.f{color:#dcdcaa}.op{color:#d4d4d4}.tag{color:#569cd6}.attr{color:#9cdcfe}
+.status{height:22px;border-radius:0;background:#007acc;color:#fff;padding:0 10px;font-size:10px}
+.nav{height:46px;border-radius:0;border-top:1px solid #333;background:#252526;padding:2px}
+.nav button{height:40px;min-width:58px;border-radius:3px;color:#aaa;font-size:9px}
+.nav button b{font-size:15px}
+.nav button.active{background:#37373d;color:#fff}
+.drawer{background:#252526;border:0;border-right:1px solid #383838;border-radius:0;box-shadow:none}
+.dhead{font-size:13px;font-weight:600}
+.sectionLabel{color:#aaa;letter-spacing:.6px}
+.file{border-radius:2px;font-size:12px}
+.file.active{background:#37373d;color:#fff}
+.dactions button,.snippetList button,.dialogActions button{border-radius:3px;background:#333;border:1px solid #454545;color:#ddd}
+.sheet{background:#252526;border:0;border-top:1px solid #444;border-radius:0}
+.terminal{background:#1e1e1e;border:1px solid #383838;border-radius:2px}
+.cmd button,.actionBtn,.dialogActions .ok{background:#0e639c;color:#fff;border-radius:3px}
+.findbar{border-radius:0;background:#252526}
+.findbar input,.field{border-radius:2px;background:#1e1e1e;border:1px solid #555}
+.findbar input:focus,.field:focus{border-color:#007acc;box-shadow:none}
+.modal{background:#0009}
+.dialog{background:#252526;border:1px solid #454545;border-radius:4px;box-shadow:0 8px 28px #0008}
+.dialog h3{font-weight:600}
+.dialogActions button{padding:8px 13px}
+.toast{bottom:58px;border-radius:3px;background:#333;border:1px solid #555}
+.extraKeys{background:#252526;border:1px solid #444;border-radius:4px}
+.extraKeys button{background:#333;border:1px solid #4a4a4a;border-radius:3px}
+.preview{background:#fff;display:none;flex-direction:column}
+.preview.show{display:flex}
+.previewTop{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#252526;color:#ccc;font-size:11px;border-bottom:1px solid #444}
+.previewTop button{padding:5px 9px;background:#333;color:#fff;border-radius:3px}
+.preview iframe{flex:1;min-height:0}
+.confirmMessage{margin:0 0 14px;color:#ccc;font-size:12px;line-height:1.5}
+@media(min-width:760px){
+ .app{padding:0;gap:0}.top{height:44px}.toolbar{height:36px}.projectBar{height:27px}
+ .tabs{height:35px}.nav{display:none}
+}
+@media(max-width:420px){
+ .app{padding:0;gap:0}.top{padding:0 7px}.toolbar{gap:0}
+ .tool{padding:7px 8px;font-size:10px}.projectBar{padding:0 8px}
+ .status{gap:6px}
+}
+
 </style></head>
 <body><div class="app">
 <header class="top glass"><button class="iconBtn" onclick="drawer(true)" aria-label="Open explorer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="brandIcon">M</div><div class="brand">MoonzyCode<small>ANDROID CODE EDITOR · v1.1.0</small></div><div class="grow"></div><button class="iconBtn" onclick="search(true)" title="Find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></button><button class="iconBtn" onclick="save()" title="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></button><button class="run" onclick="run()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></svg> Run</button></header>
@@ -139,17 +217,18 @@ button{color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 <main class="workspace"><div class="projectBar glass"><span class="dot"></span><strong>MY WORKSPACE</strong><span>›</span><span id="crumb">index.js</span><span class="grow"></span><span id="saveState">All changes saved</span></div>
 <div class="tabs glass" id="tabs"></div>
 <div class="findbar glass" id="findbar"><input id="find" placeholder="Find in file"><input id="replace" placeholder="Replace"><button class="iconBtn" onclick="findNext()">↵</button><button class="iconBtn" onclick="replaceOne()" title="Replace next">↻</button><button class="iconBtn" onclick="replaceAll()" title="Replace all">All</button><button class="iconBtn" onclick="search(false)" title="Close">×</button></div>
-<div class="editorShell" id="editorShell"><div class="gutter" id="gutter">1</div><div class="editArea"><pre class="hl" id="hl"></pre><textarea class="src" id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea><div class="preview" id="preview"><iframe id="previewFrame" sandbox="allow-scripts"></iframe></div></div></div>
+<div class="editorShell" id="editorShell"><div class="gutter" id="gutter">1</div><div class="editArea"><pre class="hl" id="hl"></pre><textarea class="src" id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea><div class="preview" id="preview"><div class="previewTop"><span>HTML Preview</span><button type="button" onclick="hidePreview()">Close preview ×</button></div><iframe id="previewFrame" sandbox="allow-scripts"></iframe></div></div></div>
 <div class="status glass"><span>● <span id="status">Ready</span></span><span id="lang">JavaScript</span><span>UTF-8</span><span class="grow"></span><span id="pos">Ln 1, Col 1</span></div></main>
 <nav class="nav glass"><button class="active" onclick="setNav(this);drawer(true)"><b>▤</b>Files</button><button onclick="setNav(this);search(true)"><b>⌕</b>Search</button><button onclick="setNav(this);terminal(true)"><b>⌁</b>Console</button><button onclick="setNav(this);settings(true)"><b>⚙</b>Settings</button></nav></div>
 <div class="overlay" id="drawer" onclick="if(event.target===this)drawer(false)"><aside class="drawer"><div class="dhead">☾　Explorer <button class="iconBtn" onclick="drawer(false)">×</button></div><div class="sectionLabel">WORKSPACE FILES</div><div class="files" id="files"></div><div class="dactions"><button onclick="newFile();drawer(false)">＋ New file</button><button onclick="openFile();drawer(false)">↗ Open device</button><button onclick="rename()">✎ Rename</button><button onclick="removeFile()">⌫ Delete</button><button onclick="duplicateFile()">▣ Duplicate</button><button onclick="save()">⌑ Save file</button></div></aside></div>
 <div class="overlay" id="term" onclick="if(event.target===this)terminal(false)"><section class="sheet"><div class="sheetHead">Workspace terminal <span style="font-size:10px;color:var(--muted);font-weight:500">Editor files</span><button class="iconBtn" onclick="terminal(false)">×</button></div><div class="terminal" id="output"><span style="color:#72c6a1">MoonzyCode workspace terminal. Type help.</span></div><div class="cmd"><input class="field" id="command" placeholder="help · ls · open file.js · save"><button onclick="command()">Run</button></div></section></div>
 <div class="modal" id="modal"><div class="dialog"><h3 id="mtitle">Create file</h3><input class="field" id="mvalue" placeholder="filename.js"><div class="dialogActions"><button onclick="modal(false)">Cancel</button><button class="ok" onclick="confirmModal()">Continue</button></div></div></div>
+<div class="modal" id="confirmDialog"><div class="dialog"><h3 id="confirmTitle">Confirm action</h3><p class="confirmMessage" id="confirmMessage"></p><div class="dialogActions"><button type="button" onclick="answerConfirm(false)">Cancel</button><button type="button" class="ok" onclick="answerConfirm(true)">Continue</button></div></div></div>
 <div class="modal" id="snippets"><div class="dialog"><h3>Insert snippet</h3><div class="snippetList" id="snippetList"></div><div class="dialogActions" style="margin-top:12px"><button onclick="snippets(false)">Close</button></div></div></div>
 <div class="modal" id="settings"><div class="dialog"><h3>Editor settings</h3><div class="settingRow"><span>Color theme</span><select id="theme" onchange="applySettings()"><option value="midnight">Midnight glass</option><option value="violet">Violet haze</option><option value="light">Pearl light</option></select></div><div class="settingRow"><span>Font size</span><select id="fontSize" onchange="applySettings()"><option>12</option><option>13</option><option selected>14</option><option>15</option><option>16</option><option>18</option></select></div><div class="settingRow"><span>Word wrap</span><input type="checkbox" id="wordWrap" onchange="applySettings()"></div><div class="settingRow"><span>Auto-save workspace</span><input type="checkbox" id="autoSave" checked onchange="applySettings()"></div><div class="dialogActions" style="margin-top:15px"><button class="ok" onclick="settings(false)">Done</button></div></div></div>
 <div class="extraKeys" id="extraKeys"><button data-insert="TAB">Tab</button><button data-insert="BRACES">{ }</button><button data-insert="PARENS">( )</button><button data-insert="BRACKETS">[ ]</button><button data-insert="&lt;">&lt;</button><button data-insert="&gt;">&gt;</button><button data-insert="ARROW">=&gt;</button><button data-insert="QUOTE">"</button><button data-insert="APOSTROPHE">'</button><button data-insert=";">;</button><button data-insert="/">/</button></div><div class="toast" id="toast"></div>
 <script>
-const $=id=>document.getElementById(id),src=$('src');let db={},tabs=[],active='index.js',action='',timer,autoTimer,previewing=false;
+const $=id=>document.getElementById(id),src=$('src');let db={},tabs=[],active='index.js',action='',timer,autoTimer,previewing=false,confirmCallback=null;
 const samples={'index.js':'// Welcome to MoonzyCode ✨\nconst greet = (name) => {\n    console.log("Hello, " + name);\n};\ngreet("Developer");\n','app.html':'<!doctype html>\n<html>\n<head><title>My App</title></head>\n<body>\n    <h1>Hello, MoonzyCode!</h1>\n</body>\n</html>','style.css':'body {\n    margin: 0;\n    font-family: system-ui, sans-serif;\n}','main.py':'def greet(name):\n    print(f"Hello, {name}!")\n\ngreet("Developer")','MainActivity.kt':'fun main() {\n    println("Hello from Kotlin")\n}','README.md':'# My project\n\nBuilt with MoonzyCode.'};
 function ext(n){return(n.split('.').pop()||'').toLowerCase()}
 function language(n){return({js:'JavaScript',jsx:'JavaScript React',mjs:'JavaScript',cjs:'JavaScript',ts:'TypeScript',tsx:'TypeScript React',html:'HTML',htm:'HTML',css:'CSS',scss:'SCSS',sass:'Sass',less:'Less',py:'Python',kt:'Kotlin',kts:'Kotlin',java:'Java',json:'JSON',jsonc:'JSONC',md:'Markdown',mdx:'MDX',xml:'XML',svg:'SVG',sh:'Shell',bash:'Shell',yml:'YAML',yaml:'YAML',sql:'SQL',php:'PHP',go:'Go',rs:'Rust',c:'C',h:'C',cpp:'C++',cs:'C#',swift:'Swift',rb:'Ruby',dart:'Dart',txt:'Plain Text'})[ext(n)]||'Plain Text'}
@@ -196,10 +275,10 @@ function drawer(v){$('drawer').classList.toggle('show',v)}function terminal(v){$
 function setNav(b){document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
 function modal(v,title='',value='',a=''){ $('modal').classList.toggle('show',v);if(v){$('mtitle').textContent=title;$('mvalue').value=value;action=a;$('mvalue').focus()}}
 function newFile(){modal(true,'Create new file','untitled.js','new')}function rename(){modal(true,'Rename file',active,'rename')}
-function confirmModal(){let n=$('mvalue').value.trim();if(!n)return toast('Enter a file name');if(action==='new'){if(db[n])return toast('File already exists');db[n]={text:'',dirty:true};switchTo(n)}if(action==='rename'){if(db[n])return toast('Name already exists');db[n]=db[active];delete db[active];tabs=tabs.map(x=>x===active?n:x);active=n;src.value=db[n].text;paint();render();persist()}modal(false);toast('Done')}
-function removeFile(){if(Object.keys(db).length<2)return toast('Keep at least one file');if(!confirm('Delete '+active+'?'))return;delete db[active];tabs=tabs.filter(x=>x!==active);active=tabs[tabs.length-1]||Object.keys(db)[0];if(!tabs.includes(active))tabs.push(active);src.value=db[active].text;paint();render();persist();drawer(false)}
+function confirmModal(){let n=$('mvalue').value.trim();if(!n)return toast('Enter a file name');if(!/^[^\\\\/:*?\"<>|]+$/.test(n)||n==='.'||n==='..')return toast('Invalid file name');if(action==='new'){if(db[n])return toast('File already exists');db[n]={text:'',dirty:true};switchTo(n)}if(action==='rename'){if(n===active){modal(false);return}if(db[n])return toast('Name already exists');const old=active;db[n]=db[old];delete db[old];tabs=tabs.map(x=>x===old?n:x);active=n;src.value=db[n].text;paint();render();persist()}modal(false);toast('Done')}
+function removeFile(){if(Object.keys(db).length<2)return toast('Keep at least one file');const target=active;askConfirm('Delete file','Delete '+target+' from this workspace?',()=>{if(!db[target])return;delete db[target];tabs=tabs.filter(x=>x!==target);active=tabs[tabs.length-1]||Object.keys(db)[0];if(!tabs.includes(active))tabs.push(active);src.value=db[active].text;paint();render();persist();drawer(false)});}
 function duplicateFile(){let n=active.replace(/(\.[^.]+)?$/, '-copy$1');if(db[n])return toast('Copy already exists');db[n]={text:src.value,dirty:true};tabs.push(n);switchTo(n);toast('File duplicated')}
-function closeTab(n){if(db[n].dirty&&!confirm('Close tab with unsaved changes?'))return;tabs=tabs.filter(x=>x!==n);if(!tabs.length)tabs=[Object.keys(db)[0]];if(active===n)switchTo(tabs[tabs.length-1]);else render()}
+function closeTab(n){if(db[n]?.dirty){askConfirm('Close tab','Close '+n+'? Workspace autosave keeps its content.',()=>closeTabNow(n));return}closeTabNow(n)}\nfunction closeTabNow(n){tabs=tabs.filter(x=>x!==n);if(!tabs.length)tabs=[n];if(active===n){const next=tabs.find(x=>x!==n&&db[x])||n;switchTo(next)}else render();persist()}\nfunction askConfirm(title,message,callback){$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;confirmCallback=callback;$('confirmDialog').classList.add('show')}\nfunction answerConfirm(ok){$('confirmDialog').classList.remove('show');const callback=confirmCallback;confirmCallback=null;if(ok&&callback)callback()}
 function openFile(){if(window.Android)Android.openFile();else toast('Open device file requires Android app')}
 function save(){db[active].text=src.value;db[active].dirty=false;persist();if(window.Android){Android.save(src.value,active);render();return}render();toast('Saved to workspace')}
 function saveAs(){if(window.Android)Android.saveAs(src.value,active);else{let blob=new Blob([src.value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=active;a.click();URL.revokeObjectURL(a.href);toast('Exported')}}
@@ -341,7 +420,7 @@ src.addEventListener('focus',()=>{if(window.innerWidth<760)$('extraKeys').classL
 src.addEventListener('blur',()=>setTimeout(()=>{
  if(!document.activeElement?.closest?.('#extraKeys'))$('extraKeys').classList.remove('show');
 },120));
-src.addEventListener('input',changed);src.addEventListener('scroll',()=>{$('hl').scrollTop=src.scrollTop;$('hl').scrollLeft=src.scrollLeft;$('gutter').scrollTop=src.scrollTop});src.addEventListener('click',paint);src.addEventListener('keyup',paint);src.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();src.setRangeText('    ',src.selectionStart,src.selectionEnd,'end');changed()}else if(e.key==='Enter'){let p=src.selectionStart,l=src.value.slice(0,p).split('\n').pop(),i=(l.match(/^\s*/)||[''])[0];if(/[\[{:]\s*$/.test(l))i+='    ';e.preventDefault();src.setRangeText('\n'+i,p,src.selectionEnd,'end');changed()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search(true)}else if(e.key==='Escape')hidePreview()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('confirmDialog').classList.contains('show'))answerConfirm(false);else if($('modal').classList.contains('show'))modal(false);else if($('snippets').classList.contains('show'))snippets(false);else if($('settings').classList.contains('show'))settings(false);else if($('term').classList.contains('show'))terminal(false);else if($('drawer').classList.contains('show'))drawer(false);else hidePreview()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search(true)}});\nsrc.addEventListener('input',changed);src.addEventListener('scroll',()=>{$('hl').scrollTop=src.scrollTop;$('hl').scrollLeft=src.scrollLeft;$('gutter').scrollTop=src.scrollTop});src.addEventListener('click',paint);src.addEventListener('keyup',paint);src.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();src.setRangeText('    ',src.selectionStart,src.selectionEnd,'end');changed()}else if(e.key==='Enter'){let p=src.selectionStart,l=src.value.slice(0,p).split('\n').pop(),i=(l.match(/^\s*/)||[''])[0];if(/[\[{:]\s*$/.test(l))i+='    ';e.preventDefault();src.setRangeText('\n'+i,p,src.selectionEnd,'end');changed()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search(true)}else if(e.key==='Escape')hidePreview()});
 $('command').addEventListener('keydown',e=>{if(e.key==='Enter')command()});$('mvalue').addEventListener('keydown',e=>{if(e.key==='Enter')confirmModal()});
 window.setCode=s=>{db[active].text=s;db[active].dirty=false;src.value=s;paint();render();persist()};window.setFileName=n=>{db[n]={text:src.value,dirty:false};if(!tabs.includes(n))tabs.push(n);switchTo(n)};window.appendTerminal=s=>{if(s==='__CLEAR__')$('output').replaceChildren();else termLine(s)};
 loadWorkspace();loadSettings();src.value=db[active].text;paint();render();persist();
