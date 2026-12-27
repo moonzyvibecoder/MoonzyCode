@@ -423,12 +423,74 @@ class MainActivity : Activity() {
     }
 
     private fun showExplorer() {
-        val names = files.keys.toTypedArray()
-        AlertDialog.Builder(this).setTitle("Explorer · Workspace")
-            .setItems(names) { _, which -> switchFile(names[which]) }
-            .setNeutralButton("New") { _, _ -> newFile() }
-            .setPositiveButton("Manage") { _, _ -> manageFile() }
-            .setNegativeButton("Open device") { _, _ -> launchOpen() }.show()
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), dp(4), dp(8), dp(4)); setBackgroundColor(bg) }
+        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        actions.addView(explorerAction("New File") { newFile() }, LinearLayout.LayoutParams(0, dp(40), 1f))
+        actions.addView(explorerAction("New Folder") { createFolder() }, LinearLayout.LayoutParams(0, dp(40), 1f))
+        actions.addView(explorerAction("Open") { launchOpen() }, LinearLayout.LayoutParams(0, dp(40), 1f))
+        content.addView(actions)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val folders = sortedSetOf<String>()
+        files.keys.forEach { path ->
+            val parent = path.substringBeforeLast('/', "")
+            if (parent.isNotEmpty()) {
+                val parts = parent.split("/")
+                parts.indices.forEach { i -> folders.add(parts.take(i + 1).joinToString("/")) }
+            }
+        }
+        folders.forEach { folder ->
+            val depth = folder.count { it == '/' }
+            list.addView(TextView(this).apply {
+                text = "▸  " + folder.substringAfterLast('/') + "/"
+                setTextColor(Color.rgb(190, 190, 190)); textSize = 12f
+                setPadding(dp(8 + depth * 12), dp(8), dp(4), dp(8))
+                setOnClickListener { createFileIn(folder) }
+            }, lp(-1, 34))
+        }
+        files.keys.sorted().forEach { path ->
+            val parent = path.substringBeforeLast('/', "")
+            val depth = if (parent.isEmpty()) 0 else parent.count { it == '/' } + 1
+            list.addView(TextView(this).apply {
+                text = "   " + path.substringAfterLast('/')
+                setTextColor(if (path == activeFile) Color.WHITE else fg); textSize = 13f
+                setPadding(dp(8 + depth * 12), dp(8), dp(4), dp(8))
+                if (path == activeFile) setBackgroundColor(Color.rgb(55, 55, 56))
+                setOnClickListener { switchFile(path) }
+                setOnLongClickListener { switchFile(path); manageFile(); true }
+            }, lp(-1, 36))
+        }
+        content.addView(ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        AlertDialog.Builder(this).setTitle("EXPLORER").setView(content)
+            .setPositiveButton("Done", null).setNeutralButton("Manage active") { _, _ -> manageFile() }.show()
+    }
+
+    private fun explorerAction(label: String, action: () -> Unit) = TextView(this).apply {
+        text = label; gravity = Gravity.CENTER; textSize = 11f; setTextColor(fg); setOnClickListener { action() }
+    }
+
+    private fun createFolder() {
+        val input = EditText(this).apply { hint = "src/components"; setTextColor(fg) }
+        AlertDialog.Builder(this).setTitle("Create folder").setView(input)
+            .setNegativeButton("Cancel", null).setPositiveButton("Create") { _, _ ->
+                val folder = input.text.toString().trim().trim('/')
+                if (folder.isNotBlank() && !folder.contains("..")) {
+                    files.putIfAbsent("$folder/.keep", "")
+                    persistWorkspace()
+                    showExplorer()
+                } else toast("Invalid folder path")
+            }.show()
+    }
+
+    private fun createFileIn(folder: String) {
+        val input = EditText(this).apply { hint = "file.lua"; setTextColor(fg) }
+        AlertDialog.Builder(this).setTitle("New file in $folder").setView(input)
+            .setNegativeButton("Cancel", null).setPositiveButton("Create") { _, _ ->
+                val leaf = input.text.toString().trim().substringAfterLast('/')
+                val path = "$folder/$leaf"
+                if (leaf.isNotBlank() && !files.containsKey(path)) {
+                    files[path] = ""; openTabs += path; switchFile(path)
+                } else toast("Invalid or duplicate filename")
+            }.show()
     }
 
     private fun manageFile() {
@@ -459,18 +521,52 @@ class MainActivity : Activity() {
 
     private fun showFind() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(5), dp(12), 0) }
-        val query = EditText(this).apply { hint = "Find text"; setTextColor(fg) }
+        val query = EditText(this).apply { hint = "Find in file"; setTextColor(fg) }
         val replacement = EditText(this).apply { hint = "Replace with"; setTextColor(fg) }
-        box.addView(query); box.addView(replacement)
-        AlertDialog.Builder(this).setTitle("Find / Replace").setView(box)
-            .setNegativeButton("Close", null)
+        val matchCase = CheckBox(this).apply { text = "Match case"; setTextColor(fg) }
+        box.addView(query); box.addView(replacement); box.addView(matchCase)
+        AlertDialog.Builder(this).setTitle("Find / Replace")
             .setNeutralButton("Find next") { _, _ ->
-                val index = editor.text.indexOf(query.text.toString(), editor.selectionEnd.coerceAtLeast(0))
-                val found = if (index >= 0) index else editor.text.indexOf(query.text.toString())
-                if (found >= 0 && query.text.isNotEmpty()) { editor.requestFocus(); editor.setSelection(found, found + query.text.length) } else toast("Text tidak ditemukan")
+                val q = query.text.toString()
+                val src = editor.text.toString()
+                val hay = if (matchCase.isChecked) src else src.lowercase()
+                val needle = if (matchCase.isChecked) q else q.lowercase()
+                val next = if (q.isEmpty()) -1 else hay.indexOf(needle, editor.selectionEnd.coerceAtLeast(0))
+                val found = if (next >= 0) next else if (q.isEmpty()) -1 else hay.indexOf(needle)
+                if (found >= 0) { editor.requestFocus(); editor.setSelection(found, found + q.length) } else toast("No match")
             }
             .setPositiveButton("Replace all") { _, _ ->
-                if (query.text.isNotEmpty()) editor.setText(editor.text.toString().replace(query.text.toString(), replacement.text.toString()))
+                val q = query.text.toString()
+                if (q.isNotEmpty()) {
+                    val src = editor.text.toString()
+                    val result = if (matchCase.isChecked) src.replace(q, replacement.text.toString())
+                        else Regex(Regex.escape(q), RegexOption.IGNORE_CASE).replace(src, replacement.text.toString())
+                    editor.setText(result)
+                }
+            }
+            .setNegativeButton("Workspace search") { _, _ -> showWorkspaceSearch(query.text.toString()) }
+            .setView(box).show()
+    }
+
+    private fun showWorkspaceSearch(initial: String = "") {
+        val input = EditText(this).apply { hint = "Search all workspace files"; setText(initial); setTextColor(fg) }
+        AlertDialog.Builder(this).setTitle("Search Workspace").setView(input)
+            .setNegativeButton("Cancel", null).setPositiveButton("Search") { _, _ ->
+                val q = input.text.toString()
+                if (q.isBlank()) return@setPositiveButton
+                val matches = mutableListOf<Triple<String, Int, String>>()
+                files.forEach { (path, source) -> source.lines().forEachIndexed { index, line ->
+                    if (line.contains(q, ignoreCase = true)) matches.add(Triple(path, index + 1, line.trim()))
+                } }
+                if (matches.isEmpty()) { toast("No matches"); return@setPositiveButton }
+                val labels = matches.map { it.first + ":" + it.second + "  " + it.third.take(64) }.toTypedArray()
+                AlertDialog.Builder(this).setTitle(matches.size.toString() + " results").setItems(labels) { _, which ->
+                    val (path, line, _) = matches[which]
+                    switchFile(path)
+                    val offset = editor.text.toString().lines().take(line - 1).sumOf { it.length + 1 }
+                    editor.setSelection(offset.coerceIn(0, editor.length()))
+                    editor.requestFocus()
+                }.setPositiveButton("Close", null).show()
             }.show()
     }
 
