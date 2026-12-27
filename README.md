@@ -1,6 +1,6 @@
 # MoonzyCode
 
-A lightweight Android code editor built with Kotlin and a local WebView editor.
+An offline-first Android code editor built with Kotlin, WebView, and the embedded Ace editor engine.
 
 ## Implemented features
 
@@ -9,7 +9,11 @@ A lightweight Android code editor built with Kotlin and a local WebView editor.
 - Create, rename, duplicate, close, and delete editor files.
 - Open documents through Android's Storage Access Framework and save changes back to the selected document.
 - Each opened document is tracked separately for saving.
-- Find next, replace selected match, replace all, JSON formatting, comment/uncomment, auto-indent, word wrap, font-size and theme settings.
+- Ace editor engine with syntax highlighting, line numbers, bracket matching, code folding, selection, autocomplete, and language-aware editing.
+- Language modes for JavaScript, TypeScript, HTML, CSS, JSON, Python, Java, Kotlin, XML, Markdown, YAML, SQL, Shell, Rust, and Go.
+- Find next, replace selected match, replace all, JSON/HTML/XML/SVG/CSS formatting, comment/uncomment, auto-indent, word wrap, font-size and theme settings.
+- Go to Line with Ctrl+G and a touch toolbar action.
+- All editor runtime assets are bundled locally; editing and autocomplete do not require a network connection.
 - Insertable code snippets for supported starter templates.
 - HTML preview in a sandboxed iframe.
 - Basic JavaScript execution in a sandboxed iframe. This is not Node.js and does not include npm, native modules, or a debugger.
@@ -41,9 +45,9 @@ This is a debug build for testing, not a signed Play Store production release. T
 
 ## Current limitations
 
-- The editor is a lightweight textarea with basic token highlighting, not Monaco or CodeMirror.
-- Language labels and file icons do not mean that each language has a compiler or full language-server support.
-- JavaScript execution is limited to basic JavaScript; Node.js, npm, Python, Kotlin, language servers, and debugger integration are not included.
+- The editor uses Ace, not Monaco or CodeMirror; language-server intelligence and full IDE refactoring are not included.
+- Syntax modes and autocomplete do not mean that each language has a compiler, runtime, or full language-server support.
+- JavaScript execution is limited to basic browser JavaScript; Node.js, npm, Python/Kotlin execution, language servers, and debugger integration are not included.
 - HTML preview supports local HTML content; it is not a full browser.
 - Workspace files in local storage and external Android documents are separate until you open or export/save them.
 - Test on a physical Android device before treating a build as stable.
