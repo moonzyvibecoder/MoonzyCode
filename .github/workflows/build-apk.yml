@@ -3,6 +3,8 @@ name: Build and Release MoonzyCode APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -45,10 +47,10 @@ jobs:
       - name: Publish GitHub Release with APK and changelog
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: MoonzyCode v0.1.${{ github.run_number }}
+          tag_name: v1.1.0-build.${{ github.run_number }}
+          name: MoonzyCode v1.1.0 (build ${{ github.run_number }})
           body: |
-            ## MoonzyCode v0.1.${{ github.run_number }}
+            ## MoonzyCode v1.1.0
 
             ### What's new
             - MoonzyCode adaptive Android launcher icon.
