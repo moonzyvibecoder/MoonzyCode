@@ -282,7 +282,7 @@ class MainActivity : Activity() {
         web.evaluateJavascript(script, null)
         if (githubAuth.getToken() != null) {
             web.evaluateJavascript(
-                "window.MoonzyGitHubUI && window.MoonzyGitHubUI.open();window.MoonzyGitHub && window.MoonzyGitHub.onAuthenticated({login:'akun tersimpan'});",
+                "window.MoonzyGitHub && window.MoonzyGitHub.onAuthenticated({login:'session tersimpan'});",
                 null
             )
         }
