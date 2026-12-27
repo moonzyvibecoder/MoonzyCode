@@ -40,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MoonzyCode
-          path: app/build/outputs/apk/debug/MoonzyCode.apk
+          path: app/build/outputs/moonzycode/MoonzyCode.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -57,6 +57,6 @@ jobs:
             - Debug build for testing; not a Play Store production release.
             - See README for implemented features and current limitations.
             - Source commit: ${{ github.sha }}
-          files: app/build/outputs/apk/debug/MoonzyCode.apk
+          files: app/build/outputs/moonzycode/MoonzyCode.apk
           fail_on_unmatched_files: true
           generate_release_notes: false
