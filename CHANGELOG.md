@@ -1,43 +1,61 @@
+## 1.1.1 - Explorer, Preview, and Lua family
+
+- Added local Ace syntax modes for Lua and Luau, including basic Roblox API-aware highlighting.
+- Added Lua and Luau starter snippets.
+- Upgraded Explorer with collapsible folder hierarchy, nested workspace paths, and file filtering.
+- Added HTML preview refresh and mobile, tablet, and fit-width viewport controls.
+- Rust and Go syntax modes remain bundled alongside the existing language modes.
+
 # MoonzyCode Changelog
 
 All notable changes to MoonzyCode are documented here.
 
-## Unreleased — Liquid Glass editor upgrade
+## Unreleased — Embedded Ace editor upgrade
+
+### Fixed
+- Replaced browser-native confirmation prompts with in-app dialogs so destructive file actions work inside Android WebView.
+- Added a visible Close Preview control and global Escape handling for overlays, dialogs, and preview.
+- Android Save now reports success or cancellation back to the editor instead of marking a document saved before the storage operation finishes.
+- Closing a dirty tab and deleting a workspace file now use an explicit in-app confirmation dialog.
 
 ### Added
-- Redesigned the editor with an iOS-inspired Liquid Glass visual system, translucent blurred panels, floating controls, and adaptive layouts.
-- Persistent workspace storage using local device storage, so editor files and open tabs survive app restarts.
-- HTML live preview in a sandboxed preview frame.
-- Editor settings for theme, font size, word wrap, and automatic workspace saving.
-- File duplication and language-aware starter snippets.
-- Expanded syntax coloring and improved editor status indicators.
+- Replaced the textarea-based editing surface with the locally bundled Ace editor engine.
+- Added language-aware syntax highlighting, line numbers, bracket matching, code folding, autocomplete, and Go to Line.
+- Added bundled language modes for TypeScript and Kotlin alongside the existing language set.
+- Added HTML/XML/SVG and CSS formatting alongside JSON formatting.
+- Bundled the Ace runtime and language assets locally so the editor works offline.
 
 ### Improved
-- Refined file explorer, tabs, console, search/replace, and editor spacing for touch screens.
-- Improved auto-indentation and editing shortcuts.
-- Added a light theme and a violet glass theme alongside Midnight Glass.
+- Reworked the interface around a restrained VS Code-like dark palette, compact tabs, a flat activity/navigation surface, and less rounded controls.
+- Removed decorative violet/glass theme variants in favor of one consistent dark editor theme.
+- Matched Android system bars to the editor surface.
+- Kept the mobile editor layout compact and touch-friendly.
 
-### Notes
-- The JavaScript runner remains a basic in-app runner; Python and Kotlin execution are not included.
-- The console is intentionally restricted and is not a general-purpose system shell.
-- Android document open/save still uses the system file picker.
+## v1.1.0 — Android editor and workspace upgrade
+
+### Added
+- A persistent workspace console with real file operations against the editor's own saved files: touch, cat, write, open, and mv.
+- Console output is connected to the current editor workspace rather than returning hard-coded file-list examples.
+
+### Improved
+- Saving a tab targets the Android document associated with that filename instead of a single global last-opened URI.
+- Save As remembers the selected document for subsequent saves.
+- Document display names are read from the Android Storage Access Framework provider.
+- Updated the mobile editor interface to a compact, editor-first dark IDE layout.
+
+### Clarified
+- The workspace console is not a general-purpose Android/Linux shell.
+- The JavaScript runner is not Node.js and does not support npm packages.
+- The editor uses Ace rather than Monaco or CodeMirror; language-server intelligence is not included.
 
 ## v0.1.17 — 2026-12-26
 
 ### Added
-- Added the MoonzyCode Android launcher icon as an adaptive vector icon.
-- Added a mobile-first dark editor interface with larger touch targets and bottom navigation.
-- Added file tabs and an in-app file drawer.
-- Added file creation, rename, and delete controls.
-- Added find/replace, JSON formatting, comment/uncomment, and automatic indentation.
-- Added a basic JavaScript run panel and a restricted built-in terminal.
-
-### Improved
-- Updated the Android app label and launcher icon references.
-- Improved the editor layout for phone-sized screens.
+- MoonzyCode adaptive Android launcher icon.
+- Mobile-first editor interface with touch controls, file tabs, and an in-app file drawer.
+- File creation, rename, and delete controls.
+- Find/replace, JSON formatting, comment/uncomment, and automatic indentation.
+- Basic JavaScript runner, HTML preview, and restricted workspace console.
 
 ### Notes
-- This release is a debug APK for testing, not a Play Store production build.
-- Project files are currently held in app memory unless explicitly opened or saved through Android's file picker.
-- JavaScript execution is basic; Python and Kotlin execution are not included.
-- The built-in terminal is not a general-purpose system shell.
+- Debug APK for testing; not a Play Store production build.

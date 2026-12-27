@@ -9,8 +9,8 @@ android {
         applicationId = "com.moonzydev.moonzycode"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     compileOptions {
@@ -21,4 +21,11 @@ android {
         jvmTarget = "17"
     }
     buildFeatures { buildConfig = true }
+}
+
+tasks.register<Copy>("buildMoonzyCodeApk") {
+    dependsOn("assembleDebug")
+    from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
+    into(layout.buildDirectory.dir("outputs/moonzycode"))
+    rename { "MoonzyCode.apk" }
 }
