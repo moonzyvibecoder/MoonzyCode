@@ -5,19 +5,17 @@ All notable changes to MoonzyCode are documented here.
 ## Unreleased — Android editor and workspace upgrade
 
 ### Added
-- A native, restricted workspace terminal with real pwd, ls, mkdir, touch, cat, and write operations in the app-private workspace.
-- Native terminal output is returned to the editor console.
-- Per-file Android document URI tracking for open/save workflows.
+- A persistent workspace console with real file operations against the editor's own saved files: touch, cat, write, open, and mv.
+- Console output is connected to the current editor workspace rather than returning hard-coded file-list examples.
 
 ### Improved
-- Saving a tab now targets the document associated with that filename instead of a single global last-opened URI.
+- Saving a tab now targets the Android document associated with that filename instead of a single global last-opened URI.
 - Save As remembers the selected document for subsequent saves.
 - Document display names are read from the Android Storage Access Framework provider.
-- Terminal path handling rejects paths that escape the app-private workspace.
 - Updated the mobile editor interface to a compact, editor-first dark IDE layout.
 
 ### Clarified
-- The terminal is not a general-purpose Android/Linux shell.
+- The workspace console is not a general-purpose Android/Linux shell.
 - The JavaScript runner is not Node.js and does not support npm packages.
 - The editor is a lightweight textarea/highlighter, not Monaco or CodeMirror.
 
@@ -28,7 +26,7 @@ All notable changes to MoonzyCode are documented here.
 - Mobile-first editor interface with touch controls, file tabs, and an in-app file drawer.
 - File creation, rename, and delete controls.
 - Find/replace, JSON formatting, comment/uncomment, and automatic indentation.
-- Basic JavaScript runner, HTML preview, and restricted built-in terminal.
+- Basic JavaScript runner, HTML preview, and restricted workspace console.
 
 ### Notes
 - Debug APK for testing; not a Play Store production build.
