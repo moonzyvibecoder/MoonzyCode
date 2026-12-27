@@ -259,22 +259,7 @@ function command(){
  }
  termLine('Unknown command: '+cmd+'. Type help.');
 }
- const value=$('command').value.trim();
- if(!value)return;
- termLine('› '+value);
- $('command').value='';
- if(window.Android&&typeof Android.terminal==='function'){
-  Android.terminal(value);
-  return;
- }
- const [cmd,...args]=value.split(/\s+/),rest=value.slice(cmd.length).trim();
- if(cmd==='clear')$('output').replaceChildren();
- else if(cmd==='help')termLine('Android app commands: help, clear, pwd, whoami, date, ls, mkdir, touch, cat, write, echo');
- else if(cmd==='pwd')termLine('(available in the Android app terminal)');
- else if(cmd==='echo')termLine(rest);
- else termLine('Native workspace terminal is available in the Android APK.');
-}
-let runnerTimer=null;
+ let runnerTimer=null;
 function run(){
  if(!['js','mjs','cjs'].includes(ext(active))){terminal(true);termLine('JavaScript runner only. Use Preview for HTML files.');return}
  terminal(true);termLine('▶ Running '+active);
