@@ -12,7 +12,10 @@ import android.text.Spannable
 import android.text.TextWatcher
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.view.inputmethod.InputMethodManager
 import android.content.Context
 import android.widget.*
@@ -62,6 +65,12 @@ class MainActivity : Activity() {
     private val saveRequest = 101
     private var pendingSave = ""
     private var pendingSaveName = "untitled.txt"
+    private val undoStack = ArrayDeque<String>()
+    private val redoStack = ArrayDeque<String>()
+    private var beforeEdit = ""
+    private var suppressHistory = false
+    private var restoringWorkspace = false
+    private val workspacePrefs by lazy { getSharedPreferences("moonzy_workspace", MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,8 +79,9 @@ class MainActivity : Activity() {
         window.statusBarColor = bg
         window.navigationBarColor = panel
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        files["index.lua"] = "-- Welcome to MoonzyCode\nprint(\"Hello, MoonzyCode!\")\n"
-        openTabs += activeFile
+        if (!restoreWorkspace()) files["index.lua"] = "-- Welcome to MoonzyCode\nprint(\"Hello, MoonzyCode!\")\n"
+        if (!files.containsKey(activeFile)) activeFile = files.keys.firstOrNull() ?: "index.lua"
+        if (openTabs.isEmpty()) openTabs += activeFile
         buildInterface()
         renderEditor()
     }
@@ -227,15 +237,39 @@ class MainActivity : Activity() {
         setContentView(root)
 
         editor.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) { beforeEdit = s?.toString().orEmpty() }
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 files[activeFile] = s?.toString() ?: ""
-                updateLineNumbers()
-                updateStatus()
-                highlightSyntax()
+                updateLineNumbers(); updateStatus(); highlightSyntax()
             }
-            override fun afterTextChanged(s: Editable?) {}
+            override fun afterTextChanged(s: Editable?) {
+                val now = s?.toString().orEmpty()
+                if (!suppressHistory && beforeEdit != now) {
+                    undoStack.addLast(beforeEdit)
+                    while (undoStack.size > 100) undoStack.removeFirst()
+                    redoStack.clear()
+                }
+                if (autoSave && !restoringWorkspace) persistWorkspace()
+            }
         })
+        editor.setOnKeyListener { _, keyCode, event ->
+            if (event.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+            val ctrl = event.isCtrlPressed || event.isMetaPressed
+            when {
+                ctrl && keyCode == KeyEvent.KEYCODE_S -> { saveFile(); true }
+                ctrl && keyCode == KeyEvent.KEYCODE_F -> { showFind(); true }
+                ctrl && keyCode == KeyEvent.KEYCODE_Z -> { undo(); true }
+                ctrl && keyCode == KeyEvent.KEYCODE_Y -> { redo(); true }
+                ctrl && event.isShiftPressed && keyCode == KeyEvent.KEYCODE_P -> { showCommandPalette(); true }
+                keyCode == KeyEvent.KEYCODE_TAB -> { replaceSelection("    "); true }
+                keyCode == KeyEvent.KEYCODE_ENTER -> { insertIndentedNewline(); true }
+                else -> false
+            }
+        }
+        editor.setOnTouchListener { _, event ->
+            if (event.action == android.view.MotionEvent.ACTION_UP) editor.post { updateStatus() }
+            false
+        }
         explorerPanel = LinearLayout(this)
     }
 
@@ -285,12 +319,12 @@ class MainActivity : Activity() {
         }
 
     private fun renderEditor() {
+        suppressHistory = true
         editor.setText(files[activeFile] ?: "")
         editor.setSelection(editor.text.length)
-        renderTabs()
-        updateLineNumbers()
-        updateStatus()
-        highlightSyntax()
+        suppressHistory = false
+        undoStack.clear(); redoStack.clear()
+        renderTabs(); updateLineNumbers(); updateStatus(); highlightSyntax(); persistWorkspace()
     }
 
     private fun renderTabs() {
@@ -708,6 +742,96 @@ class MainActivity : Activity() {
         } else if (requestCode == saveRequest) {
             currentUri = uri; writeUri(uri, pendingSave)
         }
+    }
+
+
+    private fun undo() {
+        if (undoStack.isEmpty()) { toast("Nothing to undo"); return }
+        val current = editor.text.toString()
+        val old = undoStack.removeLast()
+        redoStack.addLast(current)
+        suppressHistory = true; editor.setText(old); editor.setSelection(editor.length()); suppressHistory = false
+    }
+
+    private fun redo() {
+        if (redoStack.isEmpty()) { toast("Nothing to redo"); return }
+        val current = editor.text.toString()
+        val next = redoStack.removeLast()
+        undoStack.addLast(current)
+        suppressHistory = true; editor.setText(next); editor.setSelection(editor.length()); suppressHistory = false
+    }
+
+    private fun replaceSelection(value: String) {
+        val start = editor.selectionStart.coerceAtLeast(0)
+        val end = editor.selectionEnd.coerceAtLeast(start)
+        editor.text.replace(start, end, value)
+    }
+
+    private fun insertIndentedNewline() {
+        val cursor = editor.selectionStart.coerceAtLeast(0)
+        val source = editor.text.toString()
+        val lineStart = source.lastIndexOf('\n', (cursor - 1).coerceAtLeast(0)).let { if (it < 0) 0 else it + 1 }
+        val line = source.substring(lineStart, cursor)
+        val indent = line.takeWhile { it == ' ' || it == '\t' }
+        val extra = if (line.trimEnd().endsWith("{") || line.trimEnd().endsWith("[") || line.trimEnd().endsWith("(")) "    " else ""
+        replaceSelection("\n$indent$extra")
+    }
+
+    private fun persistWorkspace() {
+        if (restoringWorkspace) return
+        val json = JSONObject()
+        files.forEach { (path, content) -> json.put(path, content) }
+        workspacePrefs.edit().putString("files", json.toString()).putString("active", activeFile)
+            .putString("tabs", JSONArray(openTabs).toString()).apply()
+    }
+
+    private fun restoreWorkspace(): Boolean = try {
+        val raw = workspacePrefs.getString("files", null) ?: return false
+        val json = JSONObject(raw)
+        restoringWorkspace = true
+        files.clear()
+        json.keys().forEach { key -> files[key] = json.optString(key, "") }
+        activeFile = workspacePrefs.getString("active", "index.lua") ?: "index.lua"
+        openTabs.clear()
+        val savedTabs = JSONArray(workspacePrefs.getString("tabs", "[]"))
+        for (i in 0 until savedTabs.length()) {
+            val name = savedTabs.optString(i)
+            if (files.containsKey(name) && !openTabs.contains(name)) openTabs.add(name)
+        }
+        if (files.isEmpty()) files["index.lua"] = ""
+        if (!files.containsKey(activeFile)) activeFile = files.keys.first()
+        if (openTabs.isEmpty()) openTabs.add(activeFile)
+        restoringWorkspace = false
+        true
+    } catch (_: Exception) {
+        restoringWorkspace = false
+        false
+    }
+
+    private fun showCommandPalette() {
+        val commands = listOf("New File", "Open File", "Save", "Save As", "Find", "Format", "Snippet", "Undo", "Redo", "Terminal", "HTML Preview", "GitHub", "Settings")
+        val input = EditText(this).apply { hint = "Type a command..."; setTextColor(fg) }
+        val list = ListView(this)
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, commands)
+        list.adapter = adapter
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { adapter.filter.filter(s) }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(input, lp(-1, 48)); addView(list, LinearLayout.LayoutParams(-1, dp(280))) }
+        val dialog = AlertDialog.Builder(this).setTitle("Command Palette").setView(content).setNegativeButton("Close", null).create()
+        list.setOnItemClickListener { _, _, position, _ ->
+            val command = adapter.getItem(position).orEmpty()
+            dialog.dismiss()
+            when (command) {
+                "New File" -> newFile(); "Open File" -> launchOpen(); "Save" -> saveFile(); "Save As" -> launchSaveAs()
+                "Find" -> showFind(); "Format" -> formatCode(); "Snippet" -> insertSnippet()
+                "Undo" -> undo(); "Redo" -> redo(); "Terminal" -> toggleTerminal(); "HTML Preview" -> previewHtml()
+                "GitHub" -> showGitHub(); "Settings" -> showSettings()
+            }
+        }
+        dialog.show()
     }
 
     private fun button(label: String, primary: Boolean, action: () -> Unit): TextView =
