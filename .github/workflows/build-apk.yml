@@ -45,6 +45,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release with APK and changelog
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.1.0-build.${{ github.run_number }}
