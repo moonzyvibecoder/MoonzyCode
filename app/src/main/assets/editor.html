@@ -207,7 +207,26 @@ function format(){try{if(ext(active)==='json')src.value=JSON.stringify(JSON.pars
 function comment(){let a=src.selectionStart,b=src.selectionEnd,start=src.value.lastIndexOf('\n',a-1)+1,end=src.value.indexOf('\n',b);if(end<0)end=src.value.length;let p=['py','sh'].includes(ext(active))?'# ':'// ',rows=src.value.slice(start,end).split('\n'),remove=rows.every(x=>!x.trim()||x.trimStart().startsWith(p.trim()));src.setRangeText(rows.map(x=>x.trim()?(remove?x.replace(p,''):p+x):x).join('\n'),start,end,'select');changed()}
 function insertSnippet(){let snippets={'js':'const fn = (value) => {\n    console.log(value);\n};','html':'<section>\n    <h1>Hello world</h1>\n</section>','css':'@media (max-width: 600px) {\n    \n}','py':'def main():\n    print("Hello world")\n\nif __name__ == "__main__":\n    main()','kt':'fun main() {\n    println("Hello world")\n}'};let s=snippets[ext(active)]||'// TODO: implement';src.setRangeText(s,src.selectionStart,src.selectionEnd,'end');changed();src.focus();toast('Snippet inserted')}
 function termLine(s){let d=document.createElement('div');d.textContent=s;$('output').append(d);$('output').scrollTop=$('output').scrollHeight}
-function command(){let v=$('command').value.trim();if(!v)return;termLine('› '+v);$('command').value='';if(v==='help')termLine('Commands: help, clear, pwd, whoami, date, ls, echo <text>');else if(v==='clear')$('output').replaceChildren();else if(v==='pwd')termLine('/MoonzyCode');else if(v==='whoami')termLine('moonzy-user');else if(v==='date')termLine(new Date().toString());else if(v==='ls')termLine(Object.keys(db).join('   '));else if(v.startsWith('echo '))termLine(v.slice(5));else termLine('Command unavailable in safe console. Type help.')}
+window.appendTerminal=function(message){
+ if(message==='__CLEAR__'){$('output').replaceChildren();return}
+ termLine(String(message));
+};
+function command(){
+ const value=$('command').value.trim();
+ if(!value)return;
+ termLine('› '+value);
+ $('command').value='';
+ if(window.Android&&typeof Android.terminal==='function'){
+  Android.terminal(value);
+  return;
+ }
+ const [cmd,...args]=value.split(/\s+/),rest=value.slice(cmd.length).trim();
+ if(cmd==='clear')$('output').replaceChildren();
+ else if(cmd==='help')termLine('Android app commands: help, clear, pwd, whoami, date, ls, mkdir, touch, cat, write, echo');
+ else if(cmd==='pwd')termLine('(available in the Android app terminal)');
+ else if(cmd==='echo')termLine(rest);
+ else termLine('Native workspace terminal is available in the Android APK.');
+}
 let runnerTimer=null;
 function run(){
  if(!['js','mjs','cjs'].includes(ext(active))){terminal(true);termLine('JavaScript runner only. Use Preview for HTML files.');return}
