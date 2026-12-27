@@ -44,7 +44,80 @@ body:before{background:#425caa;opacity:.22}body:after{background:#287f91;opacity
 .extraKeys button:active{background:#a78bfa38;border-color:#a78bfa66}
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.glass,.drawer,.sheet,.dialog,.extraKeys{background:#111827;border-color:#344155}}
 @media(prefers-reduced-transparency:reduce){.glass,.drawer,.sheet,.dialog,.extraKeys{backdrop-filter:none;-webkit-backdrop-filter:none;background:#111827}}
-@media(min-width:760px){.extraKeys{display:none!important}}</style></head>
+@media(min-width:760px){.extraKeys{display:none!important}}
+/* MoonzyCode UI refresh — compact, editor-first, low-noise */
+:root{
+  color-scheme:dark;
+  --bg:#0b0d12;--glass:#11151d;--glass2:#171c26;--line:#252c38;
+  --text:#e7eaf0;--muted:#8791a2;--accent:#9b8cff;--cyan:#77c9dc;
+  --green:#78c9a5;--editor:#0d1118;--code:#dce3ee;--radius:12px;--blur:0px;
+}
+html,body{background:var(--bg);color:var(--text)}
+body:before,body:after{display:none}
+.app{max-width:1180px;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);gap:8px}
+.glass,.top,.toolbar,.projectBar,.tabs,.status,.nav{
+  background:var(--glass);border:1px solid var(--line);backdrop-filter:none;
+  -webkit-backdrop-filter:none;box-shadow:none
+}
+.top{height:54px;margin:0;border-radius:13px;padding:0 10px;gap:9px}
+.brandIcon{width:32px;height:32px;border-radius:9px;background:#292442;color:#c9beff;box-shadow:none;font-size:18px}
+.brand{font-size:14px;letter-spacing:-.25px}.brand small{font-size:8px;letter-spacing:1.35px;color:#8993a4}
+.iconBtn{width:35px;height:35px;border-radius:9px;background:#171d27;border:1px solid #2a3240;color:#c8d0dc}
+.iconBtn:active,.tool:active,.nav button:active{transform:none;background:#292442}
+.run{height:35px;border-radius:9px;padding:0 13px;background:#8d7cf0;color:#0d0d16;box-shadow:none;font-size:12px}
+.toolbar{height:44px;border-radius:11px;padding:0 7px;gap:5px}
+.tool{padding:8px 10px;border-radius:8px;background:transparent;border:1px solid transparent;color:#aeb8c8;font-size:11px}
+.tool.primary{background:#292442;border-color:#39305d;color:#d5ceff}
+.workspace{gap:7px}
+.projectBar{height:34px;border-radius:9px;padding:0 10px;font-size:10px}
+.projectBar strong{color:#dce2ec;font-size:10px;letter-spacing:.6px}
+.dot{width:6px;height:6px;box-shadow:none}
+.tabs{height:39px;border-radius:9px;overflow-x:auto}
+.tab{min-width:96px;padding:0 10px;border-right:1px solid #252c38;font-size:11px}
+.tab.active{background:#1a1d2b;color:#f1efff;box-shadow:inset 0 -2px var(--accent)}
+.tab .close{font-size:14px}
+.findbar{border-radius:9px;padding:6px;gap:5px}
+.findbar input,.field{background:#0c1017;border:1px solid #2a3240;border-radius:8px;color:var(--text);padding:9px}
+.findbar input:focus,.field:focus{border-color:#8d7cf0;box-shadow:0 0 0 2px #8d7cf01c}
+.editorShell{border-radius:11px;background:var(--editor);border:1px solid #252c38;box-shadow:none}
+.gutter{width:39px;background:#10151d;color:#596577;padding-top:12px;font-size:11px;line-height:1.72}
+.hl,.src{padding:12px 11px 48px;font-size:var(--font);line-height:1.72}
+.hl{color:#dce3ee}.k{color:#c5a6ff}.s{color:#a8d6a2}.n{color:#e9b887}.c{color:#667487}.f{color:#83c9df}.op{color:#d2a6ce}
+.status{height:25px;border-radius:7px;padding:0 9px;font-size:9px;color:#98a5b7}
+.nav{height:56px;border-radius:11px;padding:3px}
+.nav button{height:46px;min-width:54px;border-radius:8px;color:#8994a5;font-size:9px}
+.nav button b{font-size:17px}.nav button.active{color:#d4ccff;background:#282342}
+.overlay{background:#05070bcc;backdrop-filter:blur(3px)}
+.drawer,.sheet,.dialog{background:#111720;border:1px solid #2a3240;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 16px 50px #0008}
+.drawer{width:min(86vw,330px);border-radius:0 15px 15px 0;padding-left:13px;padding-right:13px}
+.dhead{height:54px}.sectionLabel{font-size:9px;letter-spacing:1.2px;color:#7f8b9d}
+.file{height:39px;border-radius:8px;font-size:12px}.file.active{background:#282342;color:#e5dfff}
+.dactions{gap:6px}.dactions button{padding:10px;background:#171e29;border:1px solid #2a3240;border-radius:8px;font-size:11px}
+.sheet{border-radius:16px 16px 0 0;gap:9px}.terminal{background:#090d13;border:1px solid #252c38;border-radius:9px;font-size:11px}
+.cmd button,.actionBtn{background:#8d7cf0;color:#0d0d16;border-radius:8px}
+.modal{background:#05070bd9;backdrop-filter:blur(3px)}
+.dialog{max-width:390px;border-radius:14px;padding:16px}.dialog h3{font-size:15px}
+.dialogActions button{border-radius:8px;background:#202734}.dialogActions .ok{background:#8d7cf0;color:#0d0d16}
+.settingRow{font-size:12px;border-color:#252c38}.settingRow select,.settingRow input{background:#0c1119;border:1px solid #2a3240;border-radius:7px}
+.toast{bottom:72px;background:#202734;border:1px solid #384253;border-radius:9px;box-shadow:none}
+.extraKeys{background:#111720;border:1px solid #2a3240;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 8px 24px #0008;border-radius:11px}
+.extraKeys button{background:#1a212d;border:1px solid #2a3240;border-radius:7px;color:#dce3ee}
+.extraKeys button:active{background:#292442;border-color:#51467f}
+.preview{background:#fff}
+@media(min-width:760px){
+ .app{padding:14px;gap:9px}.top{height:58px}.toolbar{height:46px}
+ .workspace{gap:8px}.projectBar{height:36px}.tabs{height:41px}
+ .nav{display:none}.editorShell{min-height:360px}
+}
+@media(max-width:420px){
+ .app{padding-left:7px;padding-right:7px;gap:6px}
+ .top{padding:0 7px;gap:6px}.brand small{display:none}
+ .iconBtn{width:32px;height:32px}.run{padding:0 10px}
+ .toolbar{gap:3px}.tool{padding:8px 8px;font-size:10px}
+ .projectBar{padding:0 8px}.status{gap:8px}
+}
+
+</style></head>
 <body><div class="app">
 <header class="top glass"><button class="iconBtn" onclick="drawer(true)" aria-label="Open explorer">☰</button><div class="brandIcon">☾</div><div class="brand">MoonzyCode<small>CODE STUDIO</small></div><div class="grow"></div><button class="iconBtn" onclick="search(true)" title="Find">⌕</button><button class="iconBtn" onclick="save()" title="Save">⌑</button><button class="run" onclick="run()">▶ Run</button></header>
 <div class="toolbar glass"><button class="tool primary" onclick="newFile()">＋ New</button><button class="tool" onclick="openFile()">↗ Open</button><button class="tool" onclick="saveAs()">⇩ Export</button><button class="tool" onclick="format()">✧ Format</button><button class="tool" onclick="insertSnippet()">⌘ Snippets</button><button class="tool" onclick="previewHTML()">◫ Preview</button><button class="tool" onclick="terminal(true)">⌁ Console</button></div>
@@ -52,7 +125,7 @@ body:before{background:#425caa;opacity:.22}body:after{background:#287f91;opacity
 <div class="tabs glass" id="tabs"></div>
 <div class="findbar glass" id="findbar"><input id="find" placeholder="Find in file"><input id="replace" placeholder="Replace"><button class="iconBtn" onclick="findNext()">↵</button><button class="iconBtn" onclick="replaceOne()">↻</button><button class="iconBtn" onclick="search(false)">×</button></div>
 <div class="editorShell" id="editorShell"><div class="gutter" id="gutter">1</div><div class="editArea"><pre class="hl" id="hl"></pre><textarea class="src" id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code editor"></textarea><div class="preview" id="preview"><iframe id="previewFrame" sandbox="allow-scripts"></iframe></div></div></div>
-<div class="extraKeys" id="extraKeys"><button data-insert="    ">Tab</button><button data-insert="{}">{ }</button><button data-insert="()"> ( ) </button><button data-insert="[]">[ ]</button><button data-insert="=&gt;">=&gt;</button><button data-insert=";">;</button><button data-insert="&quot;">&quot;</button><button data-insert="&#39;">&#39;</button><button data-insert="=">=</button></div><div class="status glass"><span>● <span id="status">Ready</span></span><span id="lang">JavaScript</span><span>UTF-8</span><span class="grow"></span><span id="pos">Ln 1, Col 1</span></div></main>
+<div class="status glass"><span>● <span id="status">Ready</span></span><span id="lang">JavaScript</span><span>UTF-8</span><span class="grow"></span><span id="pos">Ln 1, Col 1</span></div></main>
 <nav class="nav glass"><button class="active" onclick="setNav(this);drawer(true)"><b>▤</b>Files</button><button onclick="setNav(this);search(true)"><b>⌕</b>Search</button><button onclick="setNav(this);terminal(true)"><b>⌁</b>Console</button><button onclick="setNav(this);settings(true)"><b>⚙</b>Settings</button></nav></div>
 <div class="overlay" id="drawer" onclick="if(event.target===this)drawer(false)"><aside class="drawer"><div class="dhead">☾　Explorer <button class="iconBtn" onclick="drawer(false)">×</button></div><div class="sectionLabel">WORKSPACE FILES</div><div class="files" id="files"></div><div class="dactions"><button onclick="newFile();drawer(false)">＋ New file</button><button onclick="openFile();drawer(false)">↗ Open device</button><button onclick="rename()">✎ Rename</button><button onclick="removeFile()">⌫ Delete</button><button onclick="duplicateFile()">▣ Duplicate</button><button onclick="save()">⌑ Save file</button></div></aside></div>
 <div class="overlay" id="term" onclick="if(event.target===this)terminal(false)"><section class="sheet"><div class="sheetHead">⌁ Console <button class="iconBtn" onclick="terminal(false)">×</button></div><div class="terminal" id="output"><span style="color:#7be2bb">MoonzyCode console ready. Type help.</span></div><div class="cmd"><input class="field" id="command" placeholder="help, ls, date, echo ..."><button onclick="command()">Run</button></div></section></div>
